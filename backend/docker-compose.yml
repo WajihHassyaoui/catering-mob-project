@@ -1,0 +1,67 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Platter Catering — local infrastructure (PostgreSQL + Redis)
+# Usage:  docker compose up -d
+# The NestJS API runs on the host (npm run start:dev) and connects to these.
+# An optional `api` service is provided behind the `full` profile to run
+# everything in containers: docker compose --profile full up --build
+# ──────────────────────────────────────────────────────────────────────────────
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: platter_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-platter}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-platter_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-platter}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - platter_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-platter} -d ${POSTGRES_DB:-platter}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: platter_redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    volumes:
+      - platter_redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional: run the API in a container too (docker compose --profile full up --build)
+  api:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: platter_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-platter}:${POSTGRES_PASSWORD:-platter_secret}@postgres:5432/${POSTGRES_DB:-platter}?schema=public
+      REDIS_HOST: redis
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '${PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && node dist/main.js"
+
+volumes:
+  platter_pgdata:
+  platter_redisdata:

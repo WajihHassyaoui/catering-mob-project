@@ -1,0 +1,865 @@
+// ──────────────────────────────────────────────────────────────────────────────
+// Platter Catering — Prisma schema
+// PostgreSQL. Money uses Decimal(10,2). Soft delete via `deletedAt` where useful.
+// All API serialization (snake_case, lowercase enums) happens at the app edge;
+// the database keeps clean PascalCase models and SCREAMING_SNAKE enums.
+// ──────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Enums                                                                      ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+enum UserRole {
+  CLIENT
+  COMPANY_ADMIN
+  PLATTER_ADMIN
+}
+
+enum CompanyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum CompanyMemberStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum GroupOrderStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  CONFIRMED
+  PREPARING
+  DELIVERED
+  CANCELLED
+}
+
+enum CateringRequestStatus {
+  PENDING
+  QUOTED
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum CateringQuoteStatus {
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum InvoiceType {
+  ORDER
+  GROUP_ORDER
+  CATERING
+  MEAL_PREP
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum NotificationType {
+  ORDER_UPDATE
+  GROUP_ORDER_INVITE
+  COMPANY_APPROVAL
+  CATERING_QUOTE
+  INVOICE_UPDATE
+  PAYMENT_UPDATE
+}
+
+enum MealPrepStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CANCELLED
+  COMPLETED
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Identity & Access                                                          ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  fullName        String
+  phone           String?
+  role            UserRole @default(CLIENT)
+  avatarUrl       String?
+  isEmailVerified Boolean  @default(false)
+  isActive        Boolean  @default(true)
+
+  // The company this user belongs to (employee or company admin).
+  companyId String?
+  company   Company? @relation("CompanyUsers", fields: [companyId], references: [id], onDelete: SetNull)
+
+  // Personalisation
+  dietaryPreferences String[] @default([])
+  allergyTags        String[] @default([])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  adminOfCompany           Company?                @relation("CompanyAdmin")
+  companiesApproved        Company[]               @relation("CompanyApprover")
+  memberships              CompanyMember[]
+  addresses                Address[]
+  orders                   Order[]
+  statusChanges            OrderStatusLog[]
+  groupOrdersCreated       GroupOrder[]            @relation("GroupOrderCreator")
+  groupOrderParticipations GroupOrderParticipant[]
+  cateringRequests         CateringRequest[]
+  quotesCreated            CateringQuote[]
+  invoicesCreated          Invoice[]
+  payments                 Payment[]
+  notifications            Notification[]
+  refreshTokens            RefreshToken[]
+  auditLogs                AuditLog[]              @relation("AuditActor")
+  favorites                Favorite[]
+  reviews                  Review[]
+  mealPrepPlansCreated     MealPrepPlan[]          @relation("MealPrepCreator")
+
+  @@index([companyId])
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash         String    @unique
+  family            String
+  userAgent         String?
+  ipAddress         String?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  createdAt         DateTime  @default(now())
+
+  @@index([userId])
+  @@index([family])
+  @@map("refresh_tokens")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Companies                                                                  ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Company {
+  id          String        @id @default(cuid())
+  name        String
+  email       String        @unique
+  phone       String?
+  website     String?
+  industry    String?
+  size        String?
+  status      CompanyStatus @default(PENDING)
+  logoUrl     String?
+  description String?
+
+  adminUserId String @unique
+  admin       User   @relation("CompanyAdmin", fields: [adminUserId], references: [id])
+
+  billingEmail       String
+  taxId              String?
+  dailySpendingLimit Decimal? @db.Decimal(10, 2)
+  // Shared code employees can use to self-join the company at registration.
+  inviteCode         String?  @unique
+
+  approvedAt      DateTime?
+  approvedById    String?
+  approvedBy      User?     @relation("CompanyApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  rejectionReason String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  users            User[]            @relation("CompanyUsers")
+  members          CompanyMember[]
+  orders           Order[]
+  groupOrders      GroupOrder[]
+  cateringRequests CateringRequest[]
+  invoices         Invoice[]
+  payments         Payment[]
+  departments      Department[]
+  mealPrepPlans    MealPrepPlan[]
+
+  @@index([status])
+  @@map("companies")
+}
+
+model CompanyMember {
+  id            String              @id @default(cuid())
+  companyId     String
+  company       Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department    String?
+  roleInCompany String              @default("Employee")
+  status        CompanyMemberStatus @default(INVITED)
+  spendingLimit Decimal?            @db.Decimal(10, 2)
+  // MemberPermissions object (can_join_group_orders, can_manage_billing, ...).
+  permissions   Json                @default("{}")
+  joinedAt      DateTime            @default(now())
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([companyId, userId])
+  @@index([companyId])
+  @@index([userId])
+  @@map("company_members")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Addresses                                                                  ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  street    String
+  city      String
+  state     String
+  zip       String
+  country   String   @default("United States")
+  isDefault Boolean  @default(false)
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Meal catalog                                                               ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model MealCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  iconEmoji String?
+  imageUrl  String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meals Meal[]
+
+  @@map("meal_categories")
+}
+
+model Allergen {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  icon      String?
+  createdAt DateTime @default(now())
+
+  meals Meal[] @relation("MealAllergens")
+
+  @@map("allergens")
+}
+
+model DietaryTag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String?
+  createdAt DateTime @default(now())
+
+  meals Meal[] @relation("MealDietaryTags")
+
+  @@map("dietary_tags")
+}
+
+model Meal {
+  id                     String       @id @default(cuid())
+  name                   String
+  description            String
+  price                  Decimal      @db.Decimal(10, 2)
+  categoryId             String
+  category               MealCategory @relation(fields: [categoryId], references: [id])
+  imageUrl               String?
+  calories               Int          @default(0)
+  ingredients            String[]     @default([])
+  preparationTimeMinutes Int          @default(30)
+  isAvailable            Boolean      @default(true)
+  isFeatured             Boolean      @default(false)
+  rating                 Decimal      @default(0) @db.Decimal(3, 2)
+  reviewCount            Int          @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  allergens   Allergen[]   @relation("MealAllergens")
+  dietaryTags DietaryTag[] @relation("MealDietaryTags")
+  options     MealOption[]
+  orderItems  OrderItem[]
+  favorites   Favorite[]
+  reviews     Review[]
+
+  @@index([categoryId])
+  @@index([isAvailable])
+  @@index([isFeatured])
+  @@index([name])
+  @@map("meals")
+}
+
+model MealOption {
+  id         String   @id @default(cuid())
+  mealId     String
+  meal       Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  groupName  String? // e.g. "Size", "Add-ons"
+  name       String
+  priceDelta Decimal  @default(0) @db.Decimal(10, 2)
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([mealId])
+  @@map("meal_options")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Orders                                                                     ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  companyId   String?
+  company     Company?    @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  status      OrderStatus @default(PENDING)
+
+  addressId       String?
+  address         Address? @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  deliveryAddress String // snapshot text
+  deliveryDate    DateTime
+  deliveryTime    String?
+
+  subtotal    Decimal  @db.Decimal(10, 2)
+  deliveryFee Decimal  @default(0) @db.Decimal(10, 2)
+  tax         Decimal  @default(0) @db.Decimal(10, 2)
+  discount    Decimal? @db.Decimal(10, 2)
+  total       Decimal  @db.Decimal(10, 2)
+  promoCode   String?
+
+  paymentMethod  String        @default("invoice")
+  paymentStatus  PaymentStatus @default(PENDING)
+  notes          String?
+  departmentCode String?
+
+  groupOrderId String?
+  groupOrder   GroupOrder? @relation(fields: [groupOrderId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  items      OrderItem[]
+  statusLogs OrderStatusLog[]
+  invoice    Invoice?
+  payments   Payment[]
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([groupOrderId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  mealId       String?
+  meal         Meal?    @relation(fields: [mealId], references: [id], onDelete: SetNull)
+  mealName     String // snapshot
+  mealImageUrl String?
+  unitPrice    Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderStatusLog {
+  id          String      @id @default(cuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status      OrderStatus
+  note        String?
+  changedById String?
+  changedBy   User?       @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId])
+  @@map("order_status_logs")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Group orders                                                               ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model GroupOrder {
+  id              String           @id @default(cuid())
+  name            String
+  creatorId       String
+  creator         User             @relation("GroupOrderCreator", fields: [creatorId], references: [id])
+  companyId       String?
+  company         Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  status          GroupOrderStatus @default(OPEN)
+  menuPackageId   String?
+  menuPackageName String?
+  deliveryAddress String
+  deliveryDate    DateTime
+  deliveryTime    String
+  orderDeadline   DateTime
+  joinCode        String           @unique
+  maxParticipants Int              @default(50)
+  estimatedTotal  Decimal?         @db.Decimal(10, 2)
+  paymentMethod   String           @default("invoice")
+  notes           String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  participants GroupOrderParticipant[]
+  orders       Order[]
+
+  @@index([companyId])
+  @@index([status])
+  @@index([joinCode])
+  @@map("group_orders")
+}
+
+model GroupOrderParticipant {
+  id           String     @id @default(cuid())
+  groupOrderId String
+  groupOrder   GroupOrder @relation(fields: [groupOrderId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department   String?
+  hasSubmitted Boolean    @default(false)
+  submittedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  items GroupOrderItem[]
+
+  @@unique([groupOrderId, userId])
+  @@index([groupOrderId])
+  @@map("group_order_participants")
+}
+
+model GroupOrderItem {
+  id            String                @id @default(cuid())
+  participantId String
+  participant   GroupOrderParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  mealId        String?
+  mealName      String
+  unitPrice     Decimal               @db.Decimal(10, 2)
+  quantity      Int
+  notes         String?
+  createdAt     DateTime              @default(now())
+
+  @@index([participantId])
+  @@map("group_order_items")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Catering                                                                   ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model CateringPackage {
+  id                 String   @id @default(cuid())
+  name               String
+  description        String
+  pricePerPerson     Decimal  @db.Decimal(10, 2)
+  minGuests          Int      @default(1)
+  maxGuests          Int      @default(100)
+  includedItems      String[] @default([])
+  imageUrl           String?
+  suitableEventTypes String[] @default([])
+  serviceTypes       String[] @default([])
+  dietaryOptions     String[] @default([])
+  isAvailable        Boolean  @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  cateringRequests CateringRequest[]
+
+  @@index([isAvailable])
+  @@map("catering_packages")
+}
+
+model CateringRequest {
+  id            String   @id @default(cuid())
+  companyId     String?
+  company       Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  contactPerson String
+  workEmail     String
+  phone         String
+
+  eventType      String
+  eventDate      DateTime
+  eventTime      String
+  eventLocation  String
+  numberOfGuests Int
+
+  packageId String?
+  package   CateringPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+
+  dietaryRestrictions String[] @default([])
+  serviceType         String
+  budgetRange         String
+  specialRequests     String?
+
+  status      CateringRequestStatus @default(PENDING)
+  quotedPrice Decimal?              @db.Decimal(10, 2)
+  adminNotes  String?
+  respondedAt DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  quotes  CateringQuote[]
+  invoice Invoice?
+
+  @@index([companyId])
+  @@index([userId])
+  @@index([status])
+  @@map("catering_requests")
+}
+
+model CateringQuote {
+  id                String              @id @default(cuid())
+  cateringRequestId String
+  cateringRequest   CateringRequest     @relation(fields: [cateringRequestId], references: [id], onDelete: Cascade)
+  amount            Decimal             @db.Decimal(10, 2)
+  currency          String              @default("USD")
+  notes             String?
+  lineItems         Json? // optional breakdown [{ description, quantity, unit_price, total }]
+  validUntil        DateTime?
+  status            CateringQuoteStatus @default(SENT)
+  createdById       String?
+  createdBy         User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([cateringRequestId])
+  @@map("catering_quotes")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Invoices & payments                                                        ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Invoice {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  companyId     String?
+  company       Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  orderId           String?          @unique
+  order             Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  groupOrderId      String?
+  cateringRequestId String?          @unique
+  cateringRequest   CateringRequest? @relation(fields: [cateringRequestId], references: [id], onDelete: SetNull)
+
+  type     InvoiceType   @default(MANUAL)
+  subtotal Decimal       @db.Decimal(10, 2)
+  tax      Decimal       @default(0) @db.Decimal(10, 2)
+  total    Decimal       @db.Decimal(10, 2)
+  status   InvoiceStatus @default(PENDING)
+
+  issuedAt         DateTime  @default(now())
+  dueDate          DateTime
+  paidAt           DateTime?
+  paymentReference String?
+  notes            String?
+
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@index([companyId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Int      @default(1)
+  unitPrice   Decimal  @db.Decimal(10, 2)
+  total       Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  invoiceId String?
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("USD")
+  method            String        @default("card")
+  status            PaymentStatus @default(PENDING)
+  provider          String?
+  providerIntentId  String?       @unique
+  providerReference String?
+  failureReason     String?
+  metadata          Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([invoiceId])
+  @@index([orderId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Notifications & audit                                                      ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Notification {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        NotificationType
+  title       String
+  body        String
+  referenceId String?
+  data        Json?
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  actorId     String?
+  actor       User?     @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole   UserRole?
+  action      String
+  entityType  String
+  entityId    String?
+  companyId   String?
+  description String?
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime  @default(now())
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([companyId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Favorites & reviews                                                        ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mealId    String
+  meal      Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, mealId])
+  @@index([userId])
+  @@map("favorites")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mealId    String
+  meal      Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  rating    Int // 1..5
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, mealId])
+  @@index([mealId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Meal prep                                                                  ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model MealPrepPackage {
+  id             String   @id @default(cuid())
+  name           String
+  description    String
+  duration       String // e.g. "4 Weeks"
+  mealsPerDay    Int      @default(1)
+  price          Decimal  @db.Decimal(10, 2)
+  mealCategories String[] @default([])
+  dietaryOptions String[] @default([])
+  deliveryDays   String[] @default([])
+  imageUrl       String?
+  isActive       Boolean  @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  plans MealPrepPlan[]
+
+  @@index([isActive])
+  @@map("meal_prep_packages")
+}
+
+model MealPrepPlan {
+  id        String   @id @default(cuid())
+  name      String
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  creatorId String
+  creator   User     @relation("MealPrepCreator", fields: [creatorId], references: [id])
+
+  packageId   String?
+  package     MealPrepPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  packageName String?
+
+  duration            String
+  mealsPerDay         Int      @default(1)
+  includesBreakfast   Boolean  @default(false)
+  includesLunch       Boolean  @default(true)
+  includesDinner      Boolean  @default(false)
+  dietaryPreferences  String[] @default([])
+  allergies           String[] @default([])
+  calorieTarget       Int?
+  deliveryDays        String[] @default([])
+  deliveryAddress     String
+  budget              Decimal? @db.Decimal(10, 2)
+  assignedEmployeeIds String[] @default([])
+  notes               String?
+
+  status       MealPrepStatus @default(DRAFT)
+  startDate    DateTime
+  endDate      DateTime?
+  nextDelivery DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([companyId])
+  @@index([creatorId])
+  @@index([status])
+  @@map("meal_prep_plans")
+}
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ Departments                                                                ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+model Department {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  managerId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("departments")
+}
