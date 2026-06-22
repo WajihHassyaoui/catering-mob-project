@@ -58,6 +58,7 @@ class AuthRepository {
     required String industry,
     required String size,
     required String password,
+    String? website,
   }) async {
     try {
       final res = await _api.post(ApiEndpoints.registerCompany, data: {
@@ -68,6 +69,8 @@ class AuthRepository {
         'industry': industry,
         'size': size,
         'password': password,
+        if (website != null && website.trim().isNotEmpty)
+          'website': website.trim(),
       });
       return _persistAuth(res.data as Map<String, dynamic>);
     } on DioException catch (e) {

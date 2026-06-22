@@ -130,7 +130,7 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
                     controller: _confirmCtrl,
                     obscureText: true,
                     prefixIcon: Icons.lock_outline_rounded,
-                    validator: AppValidators.confirmPassword(_passCtrl.text),
+                    validator: AppValidators.confirmPassword(() => _passCtrl.text),
                     textInputAction: TextInputAction.done,
                   ),
                   4),

@@ -73,6 +73,9 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
           industry: _industry ?? '',
           size: _size ?? '',
           password: _passCtrl.text,
+          website: _websiteCtrl.text.trim().isNotEmpty
+              ? _websiteCtrl.text.trim()
+              : null,
         );
     if (!mounted) return;
     if (user != null) context.go('/pending-approval');
@@ -201,7 +204,7 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
                     obscureText: true,
                     prefixIcon: Icons.lock_outline_rounded,
                     textInputAction: TextInputAction.done,
-                    validator: AppValidators.confirmPassword(_passCtrl.text),
+                    validator: AppValidators.confirmPassword(() => _passCtrl.text),
                   ),
                   10),
               const SizedBox(height: AppSpacing.xl),

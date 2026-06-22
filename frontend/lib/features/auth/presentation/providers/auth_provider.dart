@@ -136,6 +136,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String industry,
     required String size,
     required String password,
+    String? website,
   }) async {
     state = state.copyWith(status: AuthStatus.loading, error: null);
     try {
@@ -147,6 +148,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         industry: industry,
         size: size,
         password: password,
+        website: website,
       );
       // The backend authenticates the company admin immediately; the company is
       // PENDING until a platform admin approves it (router sends them to the

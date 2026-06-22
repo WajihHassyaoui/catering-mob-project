@@ -76,7 +76,7 @@ async function bootstrap(): Promise<void> {
   await prisma.enableShutdownHooks(app);
   app.enableShutdownHooks();
 
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
   logger.log(`🚀 Platter Catering API running on http://localhost:${port}/${apiPrefix}`);
   logger.log(`📚 Swagger docs at http://localhost:${port}/docs`);
 }

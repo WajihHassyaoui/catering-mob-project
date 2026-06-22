@@ -37,7 +37,7 @@ class ChooseRoleScreen extends StatelessWidget {
             _RoleCard(
               index: 0,
               icon: Icons.person_outline_rounded,
-              title: 'Employee',
+              title: 'Individual client',
               subtitle:
                   'Order lunch, join group orders, manage dietary preferences, and track deliveries.',
               imageUrl:
@@ -56,18 +56,6 @@ class ChooseRoleScreen extends StatelessWidget {
                   'https://images.unsplash.com/photo-1555244162-803834f70033?w=700',
               color: AppColors.terracotta,
               onTap: () => context.push('/register/company'),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _RoleCard(
-              index: 2,
-              icon: Icons.admin_panel_settings_outlined,
-              title: 'Operations admin',
-              subtitle:
-                  'Review companies, curate menus, track orders, and build catering quotes.',
-              imageUrl:
-                  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700',
-              color: AppColors.warmGold,
-              onTap: () => context.go('/login'),
             ),
             const SizedBox(height: AppSpacing.xxl),
             Row(

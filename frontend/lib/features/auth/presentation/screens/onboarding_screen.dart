@@ -65,7 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => context.go('/choose-role'),
+                  onPressed: () => context.go('/login'),
                   child: Text('Skip',
                       style: AppTypography.labelLg
                           .copyWith(color: AppColors.oliveGreen)),
@@ -98,7 +98,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : Icons.keyboard_arrow_right_rounded,
                 onPressed: () {
                   if (isLast) {
-                    context.go('/choose-role');
+                    context.go('/login');
                   } else {
                     _controller.nextPage(
                       duration: const Duration(milliseconds: 350),

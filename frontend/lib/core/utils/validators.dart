@@ -25,12 +25,12 @@ class AppValidators {
     return null;
   }
 
-  static String? Function(String?) confirmPassword(String? original) =>
+  static String? Function(String?) confirmPassword(String? Function() getOriginal) =>
       (String? value) {
         if (value == null || value.isEmpty) {
           return 'Please confirm your password.';
         }
-        if (value != original) return 'Passwords do not match.';
+        if (value != getOriginal()) return 'Passwords do not match.';
         return null;
       };
 
