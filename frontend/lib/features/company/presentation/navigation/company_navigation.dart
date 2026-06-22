@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/role_navigation.dart';
+import '../providers/company_providers.dart';
 import '../screens/billing/company_billing_screen.dart';
 import '../screens/catering/company_catering_screen.dart';
 import '../screens/dashboard/company_dashboard_screen.dart';
@@ -16,6 +17,14 @@ class CompanyNavigation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final index = ref.watch(companyNavIndexProvider);
+    final openGroupOrderCount =
+        (ref.watch(companyGroupOrdersProvider).valueOrNull ?? const [])
+            .where((order) => order.isOpen)
+            .length;
+    final outstandingInvoiceCount =
+        (ref.watch(companyInvoicesProvider).valueOrNull ?? const [])
+            .where((invoice) => invoice.isPending || invoice.isOverdue)
+            .length;
 
     const screens = [
       CompanyDashboardScreen(),
@@ -26,43 +35,48 @@ class CompanyNavigation extends ConsumerWidget {
     ];
 
     return RoleBasedAppScaffold(
-      bottomNavigationBar: PremiumBottomNavBar(
-        currentIndex: index,
-        activeColor: AppColors.terracotta,
-        activeBackground: AppColors.terracottaLight,
-        items: const [
-          PremiumNavItem(
-              icon: Icons.dashboard_outlined,
-              activeIcon: Icons.dashboard_rounded,
-              label: 'Home'),
-          PremiumNavItem(
-              icon: Icons.people_outline_rounded,
-              activeIcon: Icons.people_rounded,
-              label: 'Team'),
-          PremiumNavItem(
-              icon: Icons.group_outlined,
-              activeIcon: Icons.group_rounded,
-              label: 'Orders'),
-          PremiumNavItem(
-              icon: Icons.event_outlined,
-              activeIcon: Icons.event_rounded,
-              label: 'Events'),
-          PremiumNavItem(
-              icon: Icons.receipt_outlined,
-              activeIcon: Icons.receipt_rounded,
-              label: 'Billing'),
-        ],
-        onTap: (i) => ref.read(companyNavIndexProvider.notifier).state = i,
-      ),
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 280),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        child: KeyedSubtree(
-          key: ValueKey(index),
-          child: screens[index],
+      currentIndex: index,
+      roleLabel: 'Company workspace',
+      screens: screens,
+      activeColor: AppColors.oliveGreen,
+      activeBackground: AppColors.oliveLight,
+      destinations: [
+        const RoleNavigationItem(
+          icon: Icons.dashboard_outlined,
+          activeIcon: Icons.dashboard_rounded,
+          label: 'Overview',
+          tooltip: 'Overview',
         ),
-      ),
+        const RoleNavigationItem(
+          icon: Icons.people_outline_rounded,
+          activeIcon: Icons.people_rounded,
+          label: 'Team',
+          tooltip: 'Team members',
+        ),
+        RoleNavigationItem(
+          icon: Icons.group_outlined,
+          activeIcon: Icons.group_rounded,
+          label: 'Groups',
+          railLabel: 'Group orders',
+          tooltip: 'Group orders',
+          badgeCount: openGroupOrderCount,
+        ),
+        const RoleNavigationItem(
+          icon: Icons.event_outlined,
+          activeIcon: Icons.event_rounded,
+          label: 'Catering',
+          tooltip: 'Catering requests',
+        ),
+        RoleNavigationItem(
+          icon: Icons.receipt_outlined,
+          activeIcon: Icons.receipt_rounded,
+          label: 'Invoices',
+          tooltip: 'Invoices',
+          badgeCount: outstandingInvoiceCount,
+        ),
+      ],
+      onDestinationSelected: (selectedIndex) =>
+          ref.read(companyNavIndexProvider.notifier).state = selectedIndex,
     );
   }
 }

@@ -99,7 +99,7 @@ class AppTypography {
       );
 
   // Body
-  static TextStyle get _body1 => GoogleFonts.outfit(
+  static TextStyle get _body1 => GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w400,
         color: AppColors.charcoal,
@@ -107,7 +107,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get _body2 => GoogleFonts.outfit(
+  static TextStyle get _body2 => GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w400,
         color: AppColors.charcoal,
@@ -115,7 +115,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get _body3 => GoogleFonts.outfit(
+  static TextStyle get _body3 => GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w400,
         color: AppColors.mutedText,
@@ -124,7 +124,7 @@ class AppTypography {
       );
 
   // Label
-  static TextStyle get _label1 => GoogleFonts.outfit(
+  static TextStyle get _label1 => GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: AppColors.charcoal,
@@ -132,7 +132,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get _label2 => GoogleFonts.outfit(
+  static TextStyle get _label2 => GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: AppColors.charcoal,
@@ -140,7 +140,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get _label3 => GoogleFonts.outfit(
+  static TextStyle get _label3 => GoogleFonts.inter(
         fontSize: 10,
         fontWeight: FontWeight.w500,
         color: AppColors.mutedText,
@@ -168,7 +168,7 @@ class AppTypography {
   static TextStyle get labelMd => _label2;
   static TextStyle get labelSm => _label3;
 
-  static TextStyle get caption => GoogleFonts.outfit(
+  static TextStyle get caption => GoogleFonts.inter(
         fontSize: 11,
         fontWeight: FontWeight.w400,
         color: AppColors.mutedText,
@@ -176,7 +176,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get overline => GoogleFonts.outfit(
+  static TextStyle get overline => GoogleFonts.inter(
         fontSize: 10,
         fontWeight: FontWeight.w600,
         color: AppColors.mutedText,
@@ -184,14 +184,14 @@ class AppTypography {
         height: 1.4,
       );
 
-  static TextStyle get buttonText => GoogleFonts.outfit(
+  static TextStyle get buttonText => GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         letterSpacing: 0,
         height: 1.2,
       );
 
-  static TextStyle get navLabel => GoogleFonts.outfit(
+  static TextStyle get navLabel => GoogleFonts.inter(
         fontSize: 11,
         fontWeight: FontWeight.w500,
         letterSpacing: 0,

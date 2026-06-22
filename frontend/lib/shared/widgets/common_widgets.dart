@@ -26,137 +26,6 @@ class AnimatedPageWrapper extends StatelessWidget {
   }
 }
 
-class RoleBasedAppScaffold extends StatelessWidget {
-  final Widget child;
-  final Widget? bottomNavigationBar;
-  final Color backgroundColor;
-
-  const RoleBasedAppScaffold({
-    super.key,
-    required this.child,
-    this.bottomNavigationBar,
-    this.backgroundColor = AppColors.creamBackground,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      body: child,
-      bottomNavigationBar: bottomNavigationBar,
-    );
-  }
-}
-
-class PremiumNavItem {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-
-  const PremiumNavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
-}
-
-class PremiumBottomNavBar extends StatelessWidget {
-  final int currentIndex;
-  final List<PremiumNavItem> items;
-  final ValueChanged<int> onTap;
-  final Color activeColor;
-  final Color activeBackground;
-
-  const PremiumBottomNavBar({
-    super.key,
-    required this.currentIndex,
-    required this.items,
-    required this.onTap,
-    this.activeColor = AppColors.oliveGreen,
-    this.activeBackground = AppColors.oliveLight,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.warmIvory,
-        border: Border(top: BorderSide(color: AppColors.softBorder)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.deepShadow,
-            blurRadius: 28,
-            offset: Offset(0, -10),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(items.length, (index) {
-              final item = items[index];
-              final isActive = index == currentIndex;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => onTap(index),
-                  behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isActive ? activeBackground : Colors.transparent,
-                      borderRadius: BorderRadius.circular(100),
-                      border: Border.all(
-                        color: isActive
-                            ? activeColor.withAlpha(28)
-                            : Colors.transparent,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedScale(
-                          scale: isActive ? 1.08 : 1,
-                          duration: const Duration(milliseconds: 180),
-                          child: Icon(
-                            isActive ? item.activeIcon : item.icon,
-                            size: 22,
-                            color: isActive ? activeColor : AppColors.mutedText,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.label,
-                          style: AppTypography.navLabel.copyWith(
-                            color: isActive ? activeColor : AppColors.mutedText,
-                            fontWeight:
-                                isActive ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ).animate(target: isActive ? 1 : 0).scale(
-                      begin: const Offset(0.97, 0.97),
-                      end: const Offset(1, 1),
-                      duration: 180.ms,
-                    ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class DashboardStatCard extends StatelessWidget {
   final String title;
   final String value;
@@ -222,18 +91,22 @@ class DashboardStatCard extends StatelessWidget {
                       Icon(Icons.arrow_forward_rounded, size: 18, color: color),
                   ],
                 ),
-                if (useSpacer) const Spacer() else const SizedBox(height: AppSpacing.lg),
+                if (useSpacer)
+                  const Spacer()
+                else
+                  const SizedBox(height: AppSpacing.lg),
                 Text(
                   value,
-                  style:
-                      AppTypography.headingMd.copyWith(color: AppColors.charcoal),
+                  style: AppTypography.headingMd
+                      .copyWith(color: AppColors.charcoal),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   title,
-                  style: AppTypography.bodySm.copyWith(color: AppColors.mutedText),
+                  style:
+                      AppTypography.bodySm.copyWith(color: AppColors.mutedText),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -286,7 +159,7 @@ class PremiumImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = borderRadius ?? BorderRadius.circular(AppRadius.image);
-    
+
     Widget imageWidget;
     if (imageUrl == null || imageUrl!.isEmpty) {
       imageWidget = _placeholder();

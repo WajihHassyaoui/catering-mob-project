@@ -60,56 +60,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.oliveGreen.withAlpha(48),
-                    blurRadius: 28,
-                    offset: const Offset(0, 16),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.restaurant_rounded,
-                size: 52,
-                color: AppColors.white,
-              ),
+            Image.asset(
+              'assets/logo.png',
+              height: 170,
+              fit: BoxFit.contain,
             )
                 .animate()
                 .scale(
-                  begin: const Offset(0.3, 0.3),
-                  duration: 700.ms,
-                  curve: Curves.elasticOut,
+                  begin: const Offset(0.8, 0.8),
+                  duration: 800.ms,
+                  curve: Curves.easeOutCubic,
                 )
-                .fade(duration: 500.ms),
-            const SizedBox(height: 28),
-            Text(
-              'Platter',
-              style: AppTypography.displayBold.copyWith(
-                color: AppColors.charcoal,
-                letterSpacing: 0,
-              ),
-            )
-                .animate()
-                .fade(delay: 400.ms, duration: 400.ms)
-                .slideY(begin: 0.3, end: 0),
-            const SizedBox(height: 6),
-            Text(
-              'Catering',
-              style: AppTypography.headingMd.copyWith(
-                color: AppColors.oliveGreen,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0,
-              ),
-            )
-                .animate()
-                .fade(delay: 550.ms, duration: 400.ms)
-                .slideY(begin: 0.3, end: 0),
+                .fade(duration: 600.ms),
             const SizedBox(height: 16),
             Text(
               'Premium Corporate Catering & Meal Prep',

@@ -8,7 +8,6 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
-import '../../../../shared/widgets/common_widgets.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -70,11 +69,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             _LoginHero(),
-            const SizedBox(height: AppSpacing.xxl),
-            _DemoAccounts(onSelect: (email, password) {
-              _emailCtrl.text = email;
-              _passCtrl.text = password;
-            }),
             const SizedBox(height: AppSpacing.xxl),
             Form(
               key: _formKey,
@@ -149,141 +143,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 class _LoginHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.oliveGreen.withAlpha(48),
-            blurRadius: 28,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 96,
-            child: PremiumImage(
-              imageUrl:
-                  'https://images.unsplash.com/photo-1555244162-803834f70033?w=600',
-              height: 110,
-              borderRadius: BorderRadius.circular(24),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Welcome back',
-                    style: AppTypography.bodyMd
-                        .copyWith(color: AppColors.white.withAlpha(205))),
-                Text(
-                  'Log in to Platter',
-                  style:
-                      AppTypography.headingLg.copyWith(color: AppColors.white),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Corporate catering, group meals, and operations in one polished workspace.',
-                  style: AppTypography.bodySm
-                      .copyWith(color: AppColors.white.withAlpha(190)),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        Image.asset(
+          'assets/logo.png',
+          height: 130,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Corporate catering, group meals, and operations in one polished workspace.',
+          style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+          textAlign: TextAlign.center,
+        ),
+      ],
     ).animate().fade(duration: 280.ms).slideY(begin: -0.03, end: 0);
   }
 }
 
-class _DemoAccounts extends StatelessWidget {
-  final void Function(String email, String password) onSelect;
 
-  const _DemoAccounts({required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
-    final accounts = [
-      ('Client', 'client@platter.com', 'Password123!'),
-      ('Company', 'company@platter.com', 'Password123!'),
-      ('Admin', 'admin@platter.com', 'Admin123!'),
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        color: AppColors.warmIvory,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.ambientShadow,
-            blurRadius: 22,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.info_outline_rounded,
-                  size: 18, color: AppColors.warmGold),
-              const SizedBox(width: AppSpacing.sm),
-              Text('Demo access',
-                  style: AppTypography.titleSm
-                      .copyWith(color: AppColors.warmGold)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text('client@ & company@: Password123!   ·   admin@: Admin123!',
-              style: AppTypography.bodySm.copyWith(color: AppColors.mutedText)),
-          const SizedBox(height: AppSpacing.md),
-          ...accounts.map(
-            (account) => InkWell(
-              onTap: () => onSelect(account.$2, account.$3),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 68,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppColors.goldLight,
-                        borderRadius: BorderRadius.circular(100),
-                      ),
-                      child: Text(account.$1,
-                          style: AppTypography.caption
-                              .copyWith(color: AppColors.warmGold),
-                          textAlign: TextAlign.center),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(account.$2,
-                          style: AppTypography.bodySm
-                              .copyWith(color: AppColors.oliveGreen)),
-                    ),
-                    const Icon(Icons.touch_app_rounded,
-                        size: 16, color: AppColors.mutedText),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ).animate().fade(delay: 80.ms, duration: 260.ms);
-  }
-}
 
 class _ErrorBanner extends StatelessWidget {
   final String error;

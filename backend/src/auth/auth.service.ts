@@ -19,6 +19,7 @@ import { TokenContext, TokenService } from './token.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterClientDto } from './dto/register-client.dto';
 import { RegisterCompanyDto } from './dto/register-company.dto';
+import { EmailService } from '../common/services/email.service';
 
 @Injectable()
 export class AuthService {
@@ -28,6 +29,7 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly redis: RedisService,
     private readonly audit: AuditService,
+    private readonly emailService: EmailService,
   ) {}
 
   private get saltRounds(): number {
@@ -242,10 +244,42 @@ export class AuthService {
   }
 
   async forgotPassword(email: string) {
-    // Placeholder: in production, generate a reset token + send email.
-    // Always returns success to avoid leaking which emails are registered.
+    const user = await this.prisma.user.findFirst({
+      where: { email: email.toLowerCase().trim(), deletedAt: null },
+    });
+    if (!user) {
+      throw new NotFoundException('User with this email does not exist');
+    }
+
+    // Generate a temporary password (ensuring 1 letter, 1 number, min length 8)
+    const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const numbers = '0123456789';
+    const specials = '!@#$%^&*';
+    let tempPassword = '';
+    for (let i = 0; i < 4; i++) {
+      tempPassword += letters.charAt(Math.floor(Math.random() * letters.length));
+    }
+    for (let i = 0; i < 3; i++) {
+      tempPassword += numbers.charAt(Math.floor(Math.random() * numbers.length));
+    }
+    for (let i = 0; i < 3; i++) {
+      tempPassword += specials.charAt(Math.floor(Math.random() * specials.length));
+    }
+    // Shuffle
+    tempPassword = tempPassword.split('').sort(() => 0.5 - Math.random()).join('');
+
+    // Hash it and update user password hash in DB
+    const passwordHash = await hashPassword(tempPassword, this.saltRounds);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    // Send the email
+    await this.emailService.sendPasswordResetEmail(user.email, tempPassword);
+
     return {
-      message: 'If an account exists for that email, password reset instructions have been sent.',
+      message: 'A new temporary password has been successfully generated and sent to your email.',
     };
   }
 }

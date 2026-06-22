@@ -13,7 +13,10 @@ void main() {
     await tester.pump();
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text('Platter'), findsOneWidget);
+    expect(
+      find.text('Premium Corporate Catering & Meal Prep'),
+      findsOneWidget,
+    );
 
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();

@@ -30,6 +30,7 @@ class AppTheme {
         bottomSheetTheme: _bottomSheetTheme,
         floatingActionButtonTheme: _fabTheme,
         navigationBarTheme: _navigationBarTheme,
+        navigationRailTheme: _navigationRailTheme,
         pageTransitionsTheme: const PageTransitionsTheme(
           builders: {
             TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
@@ -206,7 +207,7 @@ class AppTheme {
 
   static NavigationBarThemeData get _navigationBarTheme =>
       NavigationBarThemeData(
-        backgroundColor: AppColors.warmIvory,
+        backgroundColor: AppColors.creamCanvas,
         indicatorColor: AppColors.oliveLight,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -220,9 +221,34 @@ class AppTheme {
           }
           return AppTypography.navLabel.copyWith(color: AppColors.mutedText);
         }),
-        elevation: 16,
-        shadowColor: AppColors.deepShadow,
+        elevation: 0,
+        shadowColor: AppColors.ambientShadow,
         surfaceTintColor: Colors.transparent,
+      );
+
+  static NavigationRailThemeData get _navigationRailTheme =>
+      NavigationRailThemeData(
+        backgroundColor: AppColors.creamCanvas,
+        elevation: 0,
+        indicatorColor: AppColors.oliveLight,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        selectedIconTheme: const IconThemeData(
+          color: AppColors.oliveGreen,
+          size: 22,
+        ),
+        unselectedIconTheme: const IconThemeData(
+          color: AppColors.mutedText,
+          size: 22,
+        ),
+        selectedLabelTextStyle: AppTypography.labelMd.copyWith(
+          color: AppColors.oliveGreen,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle:
+            AppTypography.labelMd.copyWith(color: AppColors.mutedText),
+        useIndicator: true,
       );
 
   static ChipThemeData get _chipTheme => ChipThemeData(

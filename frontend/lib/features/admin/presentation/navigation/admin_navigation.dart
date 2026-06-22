@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/role_navigation.dart';
+import '../providers/admin_providers.dart';
 import '../screens/catering/admin_catering_screen.dart';
 import '../screens/companies/companies_screen.dart';
 import '../screens/dashboard/admin_dashboard_screen.dart';
@@ -16,53 +17,71 @@ class AdminNavigation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final index = ref.watch(adminNavIndexProvider);
+    final activeOrderCount =
+        (ref.watch(adminOrdersProvider).valueOrNull ?? const [])
+            .where((order) => order.isActive)
+            .length;
+    final pendingCompanyCount =
+        (ref.watch(adminCompaniesProvider).valueOrNull ?? const [])
+            .where((company) => company.isPending)
+            .length;
+    final openQuoteCount =
+        (ref.watch(adminCateringProvider).valueOrNull ?? const [])
+            .where((request) => request.isPending || request.isQuoted)
+            .length;
 
-    final screens = [
-      const AdminDashboardScreen(),
-      const CompaniesScreen(),
-      const AdminMealsScreen(),
-      const AdminOrdersScreen(),
-      const AdminCateringScreen(),
+    const screens = [
+      AdminDashboardScreen(),
+      AdminOrdersScreen(),
+      AdminMealsScreen(),
+      CompaniesScreen(),
+      AdminCateringScreen(),
     ];
 
     return RoleBasedAppScaffold(
-      bottomNavigationBar: PremiumBottomNavBar(
-        currentIndex: index,
-        activeColor: AppColors.oliveGreen,
-        activeBackground: AppColors.oliveLight,
-        items: const [
-          PremiumNavItem(
-              icon: Icons.dashboard_outlined,
-              activeIcon: Icons.dashboard_rounded,
-              label: 'Console'),
-          PremiumNavItem(
-              icon: Icons.business_outlined,
-              activeIcon: Icons.business_rounded,
-              label: 'Companies'),
-          PremiumNavItem(
-              icon: Icons.restaurant_menu_outlined,
-              activeIcon: Icons.restaurant_menu_rounded,
-              label: 'Menu'),
-          PremiumNavItem(
-              icon: Icons.receipt_long_outlined,
-              activeIcon: Icons.receipt_long_rounded,
-              label: 'Orders'),
-          PremiumNavItem(
-              icon: Icons.event_outlined,
-              activeIcon: Icons.event_rounded,
-              label: 'Quotes'),
-        ],
-        onTap: (i) => ref.read(adminNavIndexProvider.notifier).state = i,
-      ),
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 280),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        child: KeyedSubtree(
-          key: ValueKey(index),
-          child: screens[index],
+      currentIndex: index,
+      roleLabel: 'Operations workspace',
+      screens: screens,
+      activeColor: AppColors.oliveGreen,
+      activeBackground: AppColors.oliveLight,
+      destinations: [
+        const RoleNavigationItem(
+          icon: Icons.dashboard_outlined,
+          activeIcon: Icons.dashboard_rounded,
+          label: 'Overview',
+          tooltip: 'Operations overview',
         ),
-      ),
+        RoleNavigationItem(
+          icon: Icons.local_shipping_outlined,
+          activeIcon: Icons.local_shipping_rounded,
+          label: 'Logistics',
+          railLabel: 'Orders & logistics',
+          tooltip: 'Orders and logistics',
+          badgeCount: activeOrderCount,
+        ),
+        const RoleNavigationItem(
+          icon: Icons.restaurant_menu_outlined,
+          activeIcon: Icons.restaurant_menu_rounded,
+          label: 'Menu',
+          tooltip: 'Menu management',
+        ),
+        RoleNavigationItem(
+          icon: Icons.business_outlined,
+          activeIcon: Icons.business_rounded,
+          label: 'Companies',
+          tooltip: 'Companies',
+          badgeCount: pendingCompanyCount,
+        ),
+        RoleNavigationItem(
+          icon: Icons.request_quote_outlined,
+          activeIcon: Icons.request_quote_rounded,
+          label: 'Quotes',
+          tooltip: 'Catering quotes',
+          badgeCount: openQuoteCount,
+        ),
+      ],
+      onDestinationSelected: (selectedIndex) =>
+          ref.read(adminNavIndexProvider.notifier).state = selectedIndex,
     );
   }
 }
