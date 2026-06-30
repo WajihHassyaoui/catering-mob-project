@@ -15,7 +15,13 @@ class ApiEndpoints {
 
   static String _resolveBaseUrl() {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    if (kIsWeb) {
+      final baseUri = Uri.base;
+      final host = baseUri.host;
+      final scheme = baseUri.scheme;
+      return '$scheme://$host:3000/v1';
+    }
+    if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:3000/v1';
     }
     return 'http://localhost:3000/v1';

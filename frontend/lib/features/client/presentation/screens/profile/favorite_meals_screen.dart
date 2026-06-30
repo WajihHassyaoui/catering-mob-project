@@ -74,7 +74,7 @@ class FavoriteMealsScreen extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                           content: Text('${meal.name} added to cart!'),
                           backgroundColor: AppColors.oliveGreen,
-                          duration: const Duration(seconds: 2),
+                          duration: const Duration(seconds: 1),
                           action: SnackBarAction(
                             label: 'VIEW CART',
                             textColor: Colors.white,

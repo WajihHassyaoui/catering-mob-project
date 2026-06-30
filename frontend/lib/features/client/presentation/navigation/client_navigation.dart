@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../shared/widgets/role_navigation.dart';
+import '../../../../shared/models/order_model.dart';
 import '../providers/client_providers.dart';
 import '../screens/group_orders/client_group_orders_screen.dart';
 import '../screens/home/client_home_screen.dart';
@@ -87,15 +89,47 @@ class ClientNavigation extends ConsumerWidget {
   }
 }
 
+class CartFabVisibilityNotifier extends StateNotifier<bool> {
+  CartFabVisibilityNotifier() : super(false);
+  Timer? _timer;
+
+  void trigger() {
+    state = true;
+    _timer?.cancel();
+    _timer = Timer(const Duration(seconds: 1), () {
+      state = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+}
+
+final _showCartFabProvider = StateNotifierProvider.autoDispose<CartFabVisibilityNotifier, bool>((ref) {
+  return CartFabVisibilityNotifier();
+});
+
 class _GlobalCartFab extends ConsumerWidget {
   const _GlobalCartFab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<List<CartItem>>(cartProvider, (previous, next) {
+      final prevCount = previous?.fold(0, (sum, item) => sum + item.quantity) ?? 0;
+      final nextCount = next.fold(0, (sum, item) => sum + item.quantity);
+      if (nextCount > prevCount) {
+        ref.read(_showCartFabProvider.notifier).trigger();
+      }
+    });
+
+    final showFab = ref.watch(_showCartFabProvider);
     final cart = ref.watch(cartProvider);
     final totalItems = cart.fold(0, (sum, item) => sum + item.quantity);
 
-    if (totalItems == 0) return const SizedBox.shrink();
+    if (!showFab || totalItems == 0) return const SizedBox.shrink();
 
     return Semantics(
       button: true,

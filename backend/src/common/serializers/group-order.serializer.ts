@@ -53,6 +53,7 @@ export function serializeGroupOrder(go: GroupOrderWithRelations) {
     joinCode: go.joinCode,
     participantCount: participants.length,
     maxParticipants: go.maxParticipants,
+    budgetPerPerson: toNumber(go.budgetPerPerson),
     participants: participants.map(serializeGroupOrderParticipant),
     estimatedTotal: toNumber(go.estimatedTotal),
     paymentMethod: go.paymentMethod,

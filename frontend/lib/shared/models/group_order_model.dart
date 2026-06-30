@@ -15,6 +15,7 @@ class GroupOrder {
   final String? joinCode;
   final int participantCount;
   final int maxParticipants;
+  final double? budgetPerPerson;
   final List<GroupOrderParticipant> participants;
   final double? estimatedTotal;
   final String paymentMethod;
@@ -38,6 +39,7 @@ class GroupOrder {
     this.joinCode,
     this.participantCount = 0,
     this.maxParticipants = 50,
+    this.budgetPerPerson,
     this.participants = const [],
     this.estimatedTotal,
     required this.paymentMethod,
@@ -56,12 +58,13 @@ class GroupOrder {
         menuPackageId: json['menu_package_id'] as String?,
         menuPackageName: json['menu_package_name'] as String?,
         deliveryAddress: json['delivery_address'] as String,
-        deliveryDate: DateTime.parse(json['delivery_date'] as String),
+        deliveryDate: DateTime.parse(json['delivery_date'] as String).toLocal(),
         deliveryTime: json['delivery_time'] as String,
-        orderDeadline: DateTime.parse(json['order_deadline'] as String),
+        orderDeadline: DateTime.parse(json['order_deadline'] as String).toLocal(),
         joinCode: json['join_code'] as String?,
         participantCount: json['participant_count'] as int? ?? 0,
         maxParticipants: json['max_participants'] as int? ?? 50,
+        budgetPerPerson: (json['budget_per_person'] as num?)?.toDouble(),
         participants: (json['participants'] as List? ?? [])
             .map((e) =>
                 GroupOrderParticipant.fromJson(e as Map<String, dynamic>))
@@ -69,7 +72,7 @@ class GroupOrder {
         estimatedTotal: (json['estimated_total'] as num?)?.toDouble(),
         paymentMethod: json['payment_method'] as String? ?? 'invoice',
         notes: json['notes'] as String?,
-        createdAt: DateTime.parse(json['created_at'] as String),
+        createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -89,6 +92,7 @@ class GroupOrder {
         'join_code': joinCode,
         'participant_count': participantCount,
         'max_participants': maxParticipants,
+        'budget_per_person': budgetPerPerson,
         'participants': participants.map((e) => e.toJson()).toList(),
         'estimated_total': estimatedTotal,
         'payment_method': paymentMethod,
@@ -133,6 +137,7 @@ class GroupOrder {
     String? joinCode,
     int? participantCount,
     int? maxParticipants,
+    double? budgetPerPerson,
     List<GroupOrderParticipant>? participants,
     double? estimatedTotal,
     String? paymentMethod,
@@ -156,6 +161,7 @@ class GroupOrder {
         joinCode: joinCode ?? this.joinCode,
         participantCount: participantCount ?? this.participantCount,
         maxParticipants: maxParticipants ?? this.maxParticipants,
+        budgetPerPerson: budgetPerPerson ?? this.budgetPerPerson,
         participants: participants ?? this.participants,
         estimatedTotal: estimatedTotal ?? this.estimatedTotal,
         paymentMethod: paymentMethod ?? this.paymentMethod,
@@ -198,7 +204,7 @@ class GroupOrderParticipant {
             .toList(),
         hasSubmitted: json['has_submitted'] as bool? ?? false,
         submittedAt: json['submitted_at'] != null
-            ? DateTime.parse(json['submitted_at'] as String)
+            ? DateTime.parse(json['submitted_at'] as String).toLocal()
             : null,
       );
 

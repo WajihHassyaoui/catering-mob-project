@@ -30,6 +30,7 @@ async function bootstrap(): Promise<void> {
     origin: allowAll ? true : corsOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
   });
 
   // Versioned global prefix -> matches https://api.plattercatering.com/v1

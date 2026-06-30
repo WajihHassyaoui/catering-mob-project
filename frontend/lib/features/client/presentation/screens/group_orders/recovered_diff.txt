@@ -1,0 +1,196 @@
+Created At: 2026-06-23T13:52:54Z
+Completed At: 2026-06-23T13:52:56Z
+
+				The command completed successfully.
+				Output:
+				<truncated 278 lines>
++      _showError('Order deadline cannot be in the past');
++      return;
++    }
++
++    setState(() => _isLoading = true);
++
++    try {
++      final formattedTime = '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}';
++      await widget.ref.read(groupOrdersRepositoryProvider).create(
++            name: _nameCtrl.text.trim(),
++            deliveryAddress: _addressCtrl.text.trim(),
++            deliveryDate: deliveryDateTime,
++            deliveryTime: formattedTime,
++            orderDeadline: deadlineDateTime,
++          );
++      widget.ref.invalidate(myGroupOrdersProvider);
++      if (mounted) {
++        Navigator.pop(context);
++        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
++          content: Text('Group order created successfully!'),
++          backgroundColor: AppColors.oliveGreen,
++          duration: Duration(seconds: 1),
++        ));
++      }
++    } catch (e) {
++      _showError('Could not create group order: $e');
++    } finally {
++      if (mounted) setState(() => _isLoading = false);
++    }
++  }
++
++  void _showError(String msg) {
++    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
++      content: Text(msg),
++      backgroundColor: AppColors.errorRed,
++      duration: const Duration(seconds: 2),
++    ));
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
++
++    return Container(
++      decoration: const BoxDecoration(
++        color: AppColors.white,
++        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
++      ),
++      padding: EdgeInsets.fromLTRB(
++        AppSpacing.pagePadding,
++        AppSpacing.lg,
++        AppSpacing.pagePadding,
++        MediaQuery.of(context).padding.bottom + AppSpacing.xl,
++      ),
++      child: Form(
++        key: _formKey,
++        child: SingleChildScrollView(
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              Center(
++                child: Container(
++                  width: 40,
++                  height: 4,
++                  margin: const EdgeInsets.only(bottom: AppSpacing.lg),
++                  decoration: BoxDecoration(
++                    color: AppColors.softBorder,
++                    borderRadius: BorderRadius.circular(2),
++                  ),
++                ),
++              ),
++              Row(
++                mainAxisAlignment: MainAxisAlignment.spaceBetween,
++                children: [
++                  Text('Create Group Order', style: AppTypography.titleLg),
++                  IconButton(
++                    onPressed: () => Navigator.pop(context),
++                    icon: const Icon(Icons.close_rounded, color: AppColors.mutedText),
++                  ),
++                ],
++              ),
++              const SizedBox(height: AppSpacing.lg),
++              AppTextField(
++                key: const ValueKey('group_order_name'),
++                label: 'Order Name',
++                hint: 'Friday Team Lunch',
++                controller: _nameCtrl,
++                prefixIcon: Icons.group_outlined,
++                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a name' : null,
++              ),
++              const SizedBox(height: AppSpacing.md),
++              AppTextField(
++                key: const ValueKey('group_order_address'),
++                label: 'Delivery Address',
++                hint: 'Office Lobby (1st floor)',
++                controller: _addressCtrl,
++                prefixIcon: Icons.location_on_outlined,
++                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter an address' : null,
++              ),
++              const SizedBox(height: AppSpacing.lg),
++
++              // Delivery selection row
++              Text('Delivery Schedule', style: AppTypography.labelMd.copyWith(color: AppColors.charcoal)),
++              const SizedBox(height: AppSpacing.sm),
++              Row(
++                children: [
++                  Expanded(
++                    child: OutlinedButton.icon(
++                      icon: const Icon(Icons.calendar_today_rounded, size: 16),
++                      label: Text(_selectedDate == null ? 'Select Date' : '${_selectedDate!.day} ${months[_selectedDate!.month - 1]}'),
++                      onPressed: _pickDeliveryDate,
++                      style: OutlinedButton.styleFrom(
++                        padding: const EdgeInsets.symmetric(vertical: 12),
++                        side: const BorderSide(color: AppColors.softBorder),
++                        foregroundColor: AppColors.charcoal,
++                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
++                      ),
++                    ),
++                  ),
++                  const SizedBox(width: AppSpacing.sm),
++                  Expanded(
++                    child: OutlinedButton.icon(
++                      icon: const Icon(Icons.access_time_rounded, size: 16),
++                      label: Text(_selectedTime == null ? 'Select Time' : _selectedTime!.format(context)),
++                      onPressed: _pickDeliveryTime,
++                      style: OutlinedButton.styleFrom(
++                        padding: const EdgeInsets.symmetric(vertical: 12),
++                        side: const BorderSide(color: AppColors.softBorder),
++                        foregroundColor: AppColors.charcoal,
++                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
++                      ),
++                    ),
++                  ),
++                ],
++              ),
++
++              const SizedBox(height: AppSpacing.lg),
++
++              // Deadline selection row
++              Text('Order Deadline (Lock submissions)', style: AppTypography.labelMd.copyWith(color: AppColors.charcoal)),
++              const SizedBox(height: AppSpacing.sm),
++              Row(
++                children: [
++                  Expanded(
++                    child: OutlinedButton.icon(
++                      icon: const Icon(Icons.calendar_today_rounded, size: 16),
++                      label: Text(_selectedDeadlineDate == null ? 'Select Date' : '${_selectedDeadlineDate!.day} ${months[_selectedDeadlineDate!.month - 1]}'),
++                      onPressed: _pickDeadlineDate,
++                      style: OutlinedButton.styleFrom(
++                        padding: const EdgeInsets.symmetric(vertical: 12),
++                        side: const BorderSide(color: AppColors.softBorder),
++                        foregroundColor: AppColors.charcoal,
++                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
++                      ),
++                    ),
++                  ),
++                  const SizedBox(width: AppSpacing.sm),
++                  Expanded(
++                    child: OutlinedButton.icon(
++                      icon: const Icon(Icons.access_time_rounded, size: 16),
++                      label: Text(_selectedDeadlineTime == null ? 'Select Time' : _selectedDeadlineTime!.format(context)),
++                      onPressed: _pickDeadlineTime,
++                      style: OutlinedButton.styleFrom(
++                        padding: const EdgeInsets.symmetric(vertical: 12),
++                        side: const BorderSide(color: AppColors.softBorder),
++                        foregroundColor: AppColors.charcoal,
++                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
++                      ),
++                    ),
++                  ),
++                ],
++              ),
++
++              const SizedBox(height: AppSpacing.xl),
++              AppButton(
++                label: 'Create Order',
++                icon: Icons.check_circle_outline_rounded,
++                onPressed: _submit,
++                isLoading: _isLoading,
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++  }
++}
++
+

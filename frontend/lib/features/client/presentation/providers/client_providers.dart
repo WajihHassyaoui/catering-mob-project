@@ -60,6 +60,9 @@ final notificationsProvider =
 final myMealPrepProvider = FutureProvider.autoDispose<List<MealPrepPlan>>(
     (ref) => ref.watch(mealPrepRepositoryProvider).myPlans());
 
+final mealPrepPackagesProvider = FutureProvider.autoDispose<List<MealPrepPackage>>(
+    (ref) => ref.watch(mealPrepRepositoryProvider).packages());
+
 final cateringPackagesProvider =
     FutureProvider.autoDispose<List<CateringPackage>>(
         (ref) => ref.watch(cateringRepositoryProvider).packages());

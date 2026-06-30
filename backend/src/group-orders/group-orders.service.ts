@@ -57,12 +57,13 @@ export class GroupOrdersService {
         orderDeadline: new Date(dto.orderDeadline),
         joinCode: `${slug}-${generateCode(5)}`,
         maxParticipants: dto.maxParticipants ?? 50,
+        budgetPerPerson: dto.budgetPerPerson,
         paymentMethod: dto.paymentMethod ?? 'invoice',
         menuPackageId: dto.menuPackageId,
         menuPackageName: dto.menuPackageName,
         notes: dto.notes,
-        // Creator is the first participant.
-        participants: { create: { userId: user.id } },
+        // Creator is the first participant (unless explicitly excluded)
+        participants: dto.includeCreator !== false ? { create: { userId: user.id } } : undefined,
       },
     });
 
@@ -177,6 +178,21 @@ export class GroupOrdersService {
       where: { id: { in: mealIds }, deletedAt: null },
     });
     const mealMap = new Map(meals.map((m) => [m.id, m]));
+
+    // Validate budget limit per person
+    if (go.budgetPerPerson) {
+      let total = 0;
+      for (const item of dto.items) {
+        const meal = mealMap.get(item.mealId);
+        if (!meal) throw new BadRequestException(`Meal ${item.mealId} not found`);
+        total += Number(meal.price) * item.quantity;
+      }
+      if (total > Number(go.budgetPerPerson)) {
+        throw new BadRequestException(
+          `Your selections total $${total.toFixed(2)}, which exceeds the individual budget limit of $${Number(go.budgetPerPerson).toFixed(2)}`,
+        );
+      }
+    }
 
     const participantId = participant.id;
     await this.prisma.$transaction(async (tx) => {

@@ -7,6 +7,7 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
@@ -58,6 +59,18 @@ export class CreateGroupOrderDto {
   @IsInt()
   @Min(1)
   maxParticipants?: number;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @Type(() => Boolean)
+  includeCreator?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.01)
+  budgetPerPerson?: number;
 
   @ApiPropertyOptional({ default: 'invoice' })
   @IsOptional()

@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Platter Catering (Phone - Wi-Fi)",
+      "request": "launch",
+      "type": "dart",
+      "program": "frontend/lib/main.dart",
+      "args": [
+        "--dart-define",
+        "API_BASE_URL=http://192.168.31.112:3000/v1"
+      ]
+    },
+    {
+      "name": "Platter Catering (Phone - USB ADB Reverse)",
+      "request": "launch",
+      "type": "dart",
+      "program": "frontend/lib/main.dart",
+      "args": [
+        "--dart-define",
+        "API_BASE_URL=http://localhost:3000/v1"
+      ]
+    },
+    {
+      "name": "Platter Catering (Emulator/Localhost)",
+      "request": "launch",
+      "type": "dart",
+      "program": "frontend/lib/main.dart"
+    }
+  ]
+}

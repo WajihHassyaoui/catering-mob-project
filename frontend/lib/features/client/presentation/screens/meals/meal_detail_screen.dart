@@ -387,6 +387,15 @@ class _MealContent extends ConsumerWidget {
     WidgetRef ref,
     GroupOrder groupOrder,
   ) async {
+    if (groupOrder.budgetPerPerson != null && meal.price > groupOrder.budgetPerPerson!) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Meal price (\$${meal.price.toStringAsFixed(2)}) exceeds individual budget limit (\$${groupOrder.budgetPerPerson!.toStringAsFixed(2)})'),
+        backgroundColor: AppColors.errorRed,
+        duration: const Duration(seconds: 1),
+      ));
+      return;
+    }
+
     try {
       await ref.read(groupOrdersRepositoryProvider).submitItems(
         groupOrder.id,
@@ -408,6 +417,7 @@ class _MealContent extends ConsumerWidget {
           content:
               Text('Meal "${meal.name}" submitted to "${groupOrder.name}".'),
           backgroundColor: AppColors.oliveGreen,
+          duration: const Duration(seconds: 1),
         ));
       }
     } catch (e) {
@@ -415,6 +425,7 @@ class _MealContent extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Could not submit: $e'),
           backgroundColor: AppColors.errorRed,
+          duration: const Duration(seconds: 1),
         ));
       }
     }

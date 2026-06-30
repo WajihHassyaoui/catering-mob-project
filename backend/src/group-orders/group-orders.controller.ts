@@ -54,7 +54,7 @@ export class GroupOrdersController {
 @ApiBearerAuth()
 @Controller('company/group-orders')
 @UseGuards(RolesGuard, CompanyApprovedGuard)
-@Roles(UserRole.COMPANY_ADMIN)
+@Roles(UserRole.COMPANY_ADMIN, UserRole.CLIENT)
 export class CompanyGroupOrdersController {
   constructor(private readonly groupOrders: GroupOrdersService) {}
 

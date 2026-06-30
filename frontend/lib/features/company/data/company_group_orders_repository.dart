@@ -34,16 +34,18 @@ class CompanyGroupOrdersRepository {
     required DateTime orderDeadline,
     int? maxParticipants,
     String? menuPackageName,
+    double? budgetPerPerson,
   }) async {
     try {
       final res = await _api.post(ApiEndpoints.companyGroupOrders, data: {
         'name': name,
         'delivery_address': deliveryAddress,
-        'delivery_date': deliveryDate.toIso8601String(),
+        'delivery_date': deliveryDate.toUtc().toIso8601String(),
         'delivery_time': deliveryTime,
-        'order_deadline': orderDeadline.toIso8601String(),
+        'order_deadline': orderDeadline.toUtc().toIso8601String(),
         if (maxParticipants != null) 'max_participants': maxParticipants,
         if (menuPackageName != null) 'menu_package_name': menuPackageName,
+        if (budgetPerPerson != null) 'budget_per_person': budgetPerPerson,
       });
       return GroupOrder.fromJson(asMap(res.data));
     } on DioException catch (e) {

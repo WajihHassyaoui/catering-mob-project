@@ -471,6 +471,7 @@ model GroupOrder {
   joinCode        String           @unique
   maxParticipants Int              @default(50)
   estimatedTotal  Decimal?         @db.Decimal(10, 2)
+  budgetPerPerson Decimal?         @db.Decimal(10, 2)
   paymentMethod   String           @default("invoice")
   notes           String?
 
