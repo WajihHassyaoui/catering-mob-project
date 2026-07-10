@@ -47,7 +47,7 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
         ref.watch(mealCategoriesProvider).valueOrNull ?? const [];
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: mealsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -61,62 +61,66 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
           data: (meals) {
             final featured = meals.where((m) => m.isFeatured).length;
             return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.xl,
-            AppSpacing.pagePadding,
-            AppSpacing.huge,
-          ),
-          children: [
-            Row(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pagePadding,
+                AppSpacing.xl,
+                AppSpacing.pagePadding,
+                AppSpacing.huge,
+              ),
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Menu curator',
-                          style: AppTypography.displayMedium
-                              .copyWith(fontSize: 34)),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        '$featured featured meals across ${categories.length} categories.',
-                        style: AppTypography.bodyMd
-                            .copyWith(color: AppColors.mutedText),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Menu curator',
+                              style: AppTypography.displayMedium.copyWith(
+                                fontSize: 34,
+                                color: AppColors.white,
+                              )),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            '$featured featured meals across ${categories.length} categories.',
+                            style: AppTypography.bodyMd.copyWith(
+                              color: AppColors.white.withAlpha(150),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                AppButton(
-                  label: 'Add',
-                  icon: Icons.add_rounded,
-                  fullWidth: false,
-                  size: AppButtonSize.small,
-                  onPressed: () => _showEditSheet(context, categories),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _MenuHealth(meals: meals),
-            const SizedBox(height: AppSpacing.sectionSpacing),
-            const SectionHeader(
-              title: 'Editable menu',
-              subtitle: 'Prices, nutrition, categories, and featured status.',
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ...meals.asMap().entries.map(
-                  (entry) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: _MealAdminTile(
-                      meal: entry.value,
-                      index: entry.key,
-                      onEdit: () =>
-                          _showEditSheet(context, categories, entry.value),
-                      onToggleFeatured: (val) =>
-                          _toggleFeatured(entry.value, val),
                     ),
-                  ),
+                    AppButton(
+                      label: 'Add',
+                      icon: Icons.add_rounded,
+                      fullWidth: false,
+                      size: AppButtonSize.small,
+                      onPressed: () => _showEditSheet(context, categories),
+                    ),
+                  ],
                 ),
-          ],
+                const SizedBox(height: AppSpacing.xl),
+                _MenuHealth(meals: meals),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                const SectionHeader(
+                  title: 'Editable menu',
+                  subtitle:
+                      'Prices, nutrition, categories, and featured status.',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ...meals.asMap().entries.map(
+                      (entry) => Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: _MealAdminTile(
+                          meal: entry.value,
+                          index: entry.key,
+                          onEdit: () =>
+                              _showEditSheet(context, categories, entry.value),
+                          onToggleFeatured: (val) =>
+                              _toggleFeatured(entry.value, val),
+                        ),
+                      ),
+                    ),
+              ],
             );
           },
         ),
@@ -128,35 +132,43 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
       [MealModel? meal]) {
     final presetImages = [
       {
-        'url': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600',
         'label': 'Salad'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600',
         'label': 'Pizza'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600',
         'label': 'Burger'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600',
         'label': 'Cake'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1544025162-d76694265947?w=600',
         'label': 'Steak'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600',
         'label': 'Salmon'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1547592180-85f173990554?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1547592180-85f173990554?w=600',
         'label': 'Soup'
       },
       {
-        'url': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600',
+        'url':
+            'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600',
         'label': 'Bowl'
       },
     ];
@@ -165,15 +177,15 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
     final descCtrl = TextEditingController(text: meal?.description ?? '');
     final priceCtrl = TextEditingController(
         text: meal != null ? meal.price.toStringAsFixed(2) : '');
-    final calCtrl =
-        TextEditingController(text: meal != null ? meal.calories.toString() : '');
+    final calCtrl = TextEditingController(
+        text: meal != null ? meal.calories.toString() : '');
     final prepCtrl = TextEditingController(
         text: meal != null ? meal.preparationTimeMinutes.toString() : '');
     final defaultImageUrl = meal?.imageUrl ?? presetImages.first['url']!;
     final imageCtrl = TextEditingController(text: defaultImageUrl);
     String currentImageUrl = defaultImageUrl;
-    String selectedCategoryId = meal?.categoryId ??
-        (categories.isNotEmpty ? categories.first.id : '');
+    String selectedCategoryId =
+        meal?.categoryId ?? (categories.isNotEmpty ? categories.first.id : '');
     bool isAvailable = meal?.isAvailable ?? true;
     bool isFeatured = meal?.isFeatured ?? false;
     // Dietary preferences for the meal. Offer the standard set plus any custom
@@ -200,7 +212,12 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Meal Image', style: AppTypography.caption),
+                Text(
+                  'Meal Image',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.white.withAlpha(150),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,9 +226,10 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                       width: 84,
                       height: 84,
                       decoration: BoxDecoration(
-                        color: AppColors.creamBackground,
+                        color: AppColors.white.withAlpha(14),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.softBorder),
+                        border:
+                            Border.all(color: AppColors.white.withAlpha(24)),
                       ),
                       child: PremiumImage(
                         imageUrl: currentImageUrl,
@@ -227,7 +245,8 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                         children: [
                           Text('Choose from presets:',
                               style: AppTypography.bodySm.copyWith(
-                                  color: AppColors.mutedText, fontSize: 11)),
+                                  color: AppColors.white.withAlpha(145),
+                                  fontSize: 11)),
                           const SizedBox(height: 6),
                           SizedBox(
                             height: 56,
@@ -239,24 +258,37 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                                   return GestureDetector(
                                     onTap: () async {
                                       try {
-                                        final result = await FilePickerHelper.pickImage();
+                                        final result =
+                                            await FilePickerHelper.pickImage();
                                         if (result != null) {
-                                          final bytes = result['bytes'] as Uint8List;
+                                          final bytes =
+                                              result['bytes'] as Uint8List;
                                           final name = result['name'] as String;
-                                          final base64String = base64Encode(bytes);
-                                          final extension = name.split('.').last.toLowerCase();
-                                          final mimeType = extension == 'png' ? 'image/png' : 'image/jpeg';
-                                          final dataUrl = 'data:$mimeType;base64,$base64String';
-                                          
+                                          final base64String =
+                                              base64Encode(bytes);
+                                          final extension = name
+                                              .split('.')
+                                              .last
+                                              .toLowerCase();
+                                          final mimeType = extension == 'png'
+                                              ? 'image/png'
+                                              : 'image/jpeg';
+                                          final dataUrl =
+                                              'data:$mimeType;base64,$base64String';
+
                                           setStateSheet(() {
                                             currentImageUrl = dataUrl;
-                                            imageCtrl.text = 'Uploaded image file (${(bytes.lengthInBytes / 1024).toStringAsFixed(1)} KB)';
+                                            imageCtrl.text =
+                                                'Uploaded image file (${(bytes.lengthInBytes / 1024).toStringAsFixed(1)} KB)';
                                           });
                                         }
                                       } catch (e) {
                                         if (context.mounted) {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(content: Text('Failed to pick image: $e')),
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                                content: Text(
+                                                    'Failed to pick image: $e')),
                                           );
                                         }
                                       }
@@ -268,15 +300,18 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                                         color: AppColors.oliveLight,
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: AppColors.oliveGreen.withAlpha(80),
+                                          color: AppColors.oliveGreen
+                                              .withAlpha(80),
                                           width: 1,
                                         ),
                                       ),
                                       child: const Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Icon(Icons.add_a_photo_outlined,
-                                              size: 20, color: AppColors.oliveGreen),
+                                              size: 20,
+                                              color: AppColors.oliveGreen),
                                           SizedBox(height: 2),
                                           Text('Upload',
                                               style: TextStyle(
@@ -289,9 +324,10 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                                     ),
                                   );
                                 }
-      
+
                                 final preset = presetImages[i - 1];
-                                final isSelected = currentImageUrl == preset['url'];
+                                final isSelected =
+                                    currentImageUrl == preset['url'];
                                 return GestureDetector(
                                   onTap: () {
                                     setStateSheet(() {
@@ -395,15 +431,22 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Category', style: AppTypography.caption),
+                          Text(
+                            'Category',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.white.withAlpha(150),
+                            ),
+                          ),
                           const SizedBox(height: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.md),
                             decoration: BoxDecoration(
-                              color: AppColors.creamBackground,
+                              color: AppColors.white.withAlpha(14),
                               borderRadius: BorderRadius.circular(100),
-                              border: Border.all(color: AppColors.softBorder),
+                              border: Border.all(
+                                color: AppColors.white.withAlpha(24),
+                              ),
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
@@ -414,8 +457,12 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                                 items: categories.map((cat) {
                                   return DropdownMenuItem<String>(
                                     value: cat.id,
-                                    child: Text(cat.name,
-                                        style: AppTypography.bodySm),
+                                    child: Text(
+                                      cat.name,
+                                      style: AppTypography.bodySm.copyWith(
+                                        color: AppColors.white,
+                                      ),
+                                    ),
                                   );
                                 }).toList(),
                                 onChanged: (val) {
@@ -434,12 +481,19 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text('Dietary preferences', style: AppTypography.caption),
+                Text(
+                  'Dietary preferences',
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.white.withAlpha(150),
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                     'Tag this meal so diners with food preferences can find it.',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText, fontSize: 11)),
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.white.withAlpha(145),
+                      fontSize: 11,
+                    )),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -456,7 +510,7 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                             selectedTags.remove(tag);
                           }
                         }),
-                        backgroundColor: AppColors.creamBackground,
+                        backgroundColor: AppColors.charcoal,
                         selectedColor: AppColors.oliveLight,
                         checkmarkColor: AppColors.oliveGreen,
                         side: BorderSide(
@@ -481,7 +535,11 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                         const Icon(Icons.circle,
                             size: 12, color: AppColors.oliveGreen),
                         const SizedBox(width: 8),
-                        Text('Available', style: AppTypography.bodySm),
+                        Text(
+                          'Available',
+                          style: AppTypography.bodySm
+                              .copyWith(color: AppColors.white),
+                        ),
                       ],
                     ),
                     Switch(
@@ -503,7 +561,11 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                         const Icon(Icons.star_rounded,
                             size: 16, color: AppColors.warmGold),
                         const SizedBox(width: 8),
-                        Text('Featured', style: AppTypography.bodySm),
+                        Text(
+                          'Featured',
+                          style: AppTypography.bodySm
+                              .copyWith(color: AppColors.white),
+                        ),
                       ],
                     ),
                     Switch(
@@ -524,17 +586,20 @@ class _AdminMealsScreenState extends ConsumerState<AdminMealsScreen> {
                   onPressed: () async {
                     if (nameCtrl.text.trim().isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please enter a meal name')),
+                        const SnackBar(
+                            content: Text('Please enter a meal name')),
                       );
                       return;
                     }
                     if (selectedCategoryId.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please choose a category')),
+                        const SnackBar(
+                            content: Text('Please choose a category')),
                       );
                       return;
                     }
-                    final parsedPrice = double.tryParse(priceCtrl.text) ?? 15.00;
+                    final parsedPrice =
+                        double.tryParse(priceCtrl.text) ?? 15.00;
                     final parsedCals = int.tryParse(calCtrl.text) ?? 450;
                     final parsedPrep = int.tryParse(prepCtrl.text) ?? 15;
                     final name = nameCtrl.text.trim();
@@ -648,9 +713,9 @@ class _MealAdminTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -675,13 +740,15 @@ class _MealAdminTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(meal.name,
-                        style: AppTypography.titleMd,
+                        style: AppTypography.titleMd
+                            .copyWith(color: AppColors.white),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                     Text(
                       meal.categoryName ?? meal.categoryId,
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(145),
+                      ),
                     ),
                     const SizedBox(height: 5),
                     Wrap(
@@ -703,8 +770,8 @@ class _MealAdminTile extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onEdit,
-                icon:
-                    const Icon(Icons.edit_outlined, color: AppColors.mutedText),
+                icon: Icon(Icons.edit_outlined,
+                    color: AppColors.white.withAlpha(145)),
               ),
             ],
           ),
@@ -715,8 +782,9 @@ class _MealAdminTile extends StatelessWidget {
                   size: BadgeSize.small),
               const Spacer(),
               Text('Featured',
-                  style: AppTypography.bodySm
-                      .copyWith(color: AppColors.mutedText)),
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColors.white.withAlpha(145),
+                  )),
               Switch(
                 value: meal.isFeatured,
                 onChanged: onToggleFeatured,

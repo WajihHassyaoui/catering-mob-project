@@ -85,8 +85,7 @@ class CartIconButton extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: AppColors.terracotta,
                   borderRadius: BorderRadius.circular(12),
-                  border:
-                      Border.all(color: AppColors.creamBackground, width: 2),
+                  border: Border.all(color: AppColors.charcoal, width: 2),
                 ),
                 child: Text(
                   totalItems > 99 ? '99+' : '$totalItems',
@@ -122,19 +121,19 @@ class _CartSheet extends ConsumerWidget {
     return Container(
       constraints: BoxConstraints(maxHeight: screenH * 0.88),
       decoration: const BoxDecoration(
-        color: AppColors.creamBackground,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // ── Drag handle ──
-            const SizedBox(height: 12),
+          const SizedBox(height: 12),
           Container(
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: AppColors.softBorder,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -142,14 +141,19 @@ class _CartSheet extends ConsumerWidget {
 
           // ── Header ──
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),
+            padding:
+                const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),
             child: Row(
               children: [
-                const Icon(Icons.shopping_cart_outlined, color: AppColors.oliveGreen),
+                const Icon(Icons.shopping_cart_outlined,
+                    color: AppColors.oliveGreen),
                 const SizedBox(width: 10),
                 Text(
                   'My Cart',
-                  style: AppTypography.displayMedium.copyWith(fontSize: 22),
+                  style: AppTypography.displayMedium.copyWith(
+                    fontSize: 22,
+                    color: AppColors.white,
+                  ),
                 ),
                 const Spacer(),
                 if (cart.isNotEmpty)
@@ -157,7 +161,8 @@ class _CartSheet extends ConsumerWidget {
                     onPressed: () => ref.read(cartProvider.notifier).clear(),
                     child: Text(
                       'Clear all',
-                      style: AppTypography.labelSm.copyWith(color: AppColors.terracotta),
+                      style: AppTypography.labelSm
+                          .copyWith(color: AppColors.terracotta),
                     ),
                   ),
               ],
@@ -171,16 +176,19 @@ class _CartSheet extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 60),
               child: Column(
                 children: [
-                  const Icon(Icons.shopping_cart_outlined,
-                      size: 56, color: AppColors.mutedText),
+                  Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 56,
+                    color: AppColors.white.withAlpha(120),
+                  ),
                   const SizedBox(height: 16),
                   Text('Your cart is empty',
                       style: AppTypography.titleMd
-                          .copyWith(color: AppColors.mutedText)),
+                          .copyWith(color: AppColors.white)),
                   const SizedBox(height: 6),
                   Text('Browse meals and tap "Add to cart"',
                       style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText)),
+                          .copyWith(color: AppColors.white.withAlpha(145))),
                 ],
               ),
             )
@@ -192,14 +200,14 @@ class _CartSheet extends ConsumerWidget {
                     horizontal: AppSpacing.pagePadding, vertical: 8),
                 itemCount: cart.length,
                 separatorBuilder: (_, __) =>
-                    const Divider(color: AppColors.softBorder, height: 1),
+                    Divider(color: AppColors.white.withAlpha(24), height: 1),
                 itemBuilder: (_, i) => _CartItemRow(item: cart[i]),
               ),
             ),
 
           // ── Price summary + checkout ──
           if (cart.isNotEmpty) ...[
-            const Divider(color: AppColors.softBorder, thickness: 1),
+            Divider(color: AppColors.white.withAlpha(24), thickness: 1),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.pagePadding,
@@ -217,16 +225,17 @@ class _CartSheet extends ConsumerWidget {
                       label: 'Tax (8%)',
                       value: tax,
                       valueStyle: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText)),
+                          .copyWith(color: AppColors.white.withAlpha(145))),
                   const SizedBox(height: 10),
-                  const Divider(color: AppColors.softBorder),
+                  Divider(color: AppColors.white.withAlpha(24)),
                   const SizedBox(height: 6),
                   _PriceLine(
                     label: 'Total',
                     value: total,
-                    labelStyle: AppTypography.titleMd,
+                    labelStyle:
+                        AppTypography.titleMd.copyWith(color: AppColors.white),
                     valueStyle: AppTypography.titleMd.copyWith(
-                      color: AppColors.oliveGreen,
+                      color: AppColors.warmGold,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -309,15 +318,18 @@ class _CartItemRow extends ConsumerWidget {
               children: [
                 Text(
                   item.mealName,
-                  style: AppTypography.labelMd,
+                  style: AppTypography.labelMd.copyWith(
+                    color: AppColors.white,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '\$${item.unitPrice.toStringAsFixed(2)} each',
-                  style: AppTypography.caption
-                      .copyWith(color: AppColors.mutedText),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.white.withAlpha(130),
+                  ),
                 ),
               ],
             ),
@@ -337,8 +349,7 @@ class _CartItemRow extends ConsumerWidget {
             width: 60,
             child: Text(
               '\$${item.subtotal.toStringAsFixed(2)}',
-              style: AppTypography.labelMd
-                  .copyWith(color: AppColors.oliveGreen),
+              style: AppTypography.labelMd.copyWith(color: AppColors.warmGold),
               textAlign: TextAlign.right,
             ),
           ),
@@ -373,7 +384,7 @@ class _QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.softBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -384,7 +395,7 @@ class _QuantityStepper extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               '$quantity',
-              style: AppTypography.labelMd,
+              style: AppTypography.labelMd.copyWith(color: AppColors.white),
             ),
           ),
           _StepBtn(icon: Icons.add_rounded, onTap: onIncrement),
@@ -435,12 +446,14 @@ class _PriceLine extends StatelessWidget {
         Text(
           label,
           style: labelStyle ??
-              AppTypography.bodySm.copyWith(color: AppColors.mutedText),
+              AppTypography.bodySm.copyWith(
+                color: AppColors.white.withAlpha(145),
+              ),
         ),
         Text(
           '\$${value.toStringAsFixed(2)}',
           style: valueStyle ??
-              AppTypography.bodySm.copyWith(color: AppColors.charcoal),
+              AppTypography.bodySm.copyWith(color: AppColors.white),
         ),
       ],
     );

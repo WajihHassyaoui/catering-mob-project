@@ -117,7 +117,9 @@ class _MealCardState extends State<MealCard>
               children: [
                 Text(
                   widget.meal.name,
-                  style: AppTypography.titleSm,
+                  style: AppTypography.titleSm.copyWith(
+                    color: AppColors.white,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -136,7 +138,7 @@ class _MealCardState extends State<MealCard>
                     Text(
                       widget.meal.rating.toStringAsFixed(1),
                       style: AppTypography.caption
-                          .copyWith(color: AppColors.charcoal),
+                          .copyWith(color: AppColors.white),
                     ),
                   ],
                 ),
@@ -150,9 +152,9 @@ class _MealCardState extends State<MealCard>
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      gradient: AppColors.cardGradient,
+      color: AppColors.white.withAlpha(18),
       borderRadius: BorderRadius.circular(AppRadius.card),
-      border: Border.all(color: AppColors.white.withAlpha(180)),
+      border: Border.all(color: AppColors.white.withAlpha(28)),
       boxShadow: const [
         BoxShadow(
           color: AppColors.ambientShadow,
@@ -262,7 +264,9 @@ class _MealCardState extends State<MealCard>
             Expanded(
               child: Text(
                 widget.meal.name,
-                style: AppTypography.titleMd,
+                style: AppTypography.titleMd.copyWith(
+                  color: AppColors.white,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -274,7 +278,9 @@ class _MealCardState extends State<MealCard>
         const SizedBox(height: 6),
         Text(
           widget.meal.description,
-          style: AppTypography.bodySm.copyWith(color: AppColors.mutedText),
+          style: AppTypography.bodySm.copyWith(
+            color: AppColors.white.withAlpha(145),
+          ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -358,8 +364,9 @@ class _MealCardState extends State<MealCard>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.goldLight,
+        color: AppColors.warmGold.withAlpha(35),
         borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: AppColors.warmGold.withAlpha(70)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -369,7 +376,7 @@ class _MealCardState extends State<MealCard>
           Text(
             widget.meal.rating.toStringAsFixed(1),
             style: AppTypography.caption.copyWith(
-              color: AppColors.charcoal,
+              color: AppColors.warmGold,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -382,9 +389,9 @@ class _MealCardState extends State<MealCard>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.oliveLight,
+        color: AppColors.oliveGreen.withAlpha(35),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: AppColors.oliveGreen.withAlpha(24)),
+        border: Border.all(color: AppColors.oliveGreen.withAlpha(70)),
       ),
       child: Text(
         tag,

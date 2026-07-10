@@ -7,6 +7,7 @@ import '../../../../../core/constants/app_typography.dart';
 import '../../../../../shared/models/user_model.dart';
 import '../../../../../shared/widgets/app_button.dart';
 import '../../../../../shared/widgets/app_text_field.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../providers/profile_providers.dart';
 
 class MyAddressesScreen extends ConsumerStatefulWidget {
@@ -21,144 +22,204 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
   Widget build(BuildContext context) {
     final addressesAsync = ref.watch(addressesProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.oliveGreen),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('My Addresses', style: AppTypography.headingMd.copyWith(color: AppColors.oliveGreen)),
-        centerTitle: true,
-      ),
+    return PremiumScaffold(
+      dark: true,
       body: SafeArea(
-        child: addressesAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(
-            child: Text('Could not load addresses: $e',
-                style: AppTypography.bodyMd
-                    .copyWith(color: AppColors.mutedText)),
-          ),
-          data: (addresses) => ListView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding, vertical: AppSpacing.xl),
+        child: Column(
           children: [
-            if (addresses.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40.0),
-                child: Center(
-                  child: Text(
-                    'No saved addresses yet.',
-                    style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
-                  ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+              child: PremiumPageHeader(
+                title: 'My Addresses',
+                subtitle: 'Office and saved delivery locations',
+                icon: Icons.location_on_outlined,
+                onBack: () => context.pop(),
+              ),
+            ),
+            Expanded(
+              child: addressesAsync.when(
+                loading: () =>
+                    const PremiumLoadingPanel(message: 'Loading addresses...'),
+                error: (e, _) => PremiumEmptyPanel(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Could not load addresses',
+                  message: '$e',
+                  actionLabel: 'Retry',
+                  onAction: () => ref.invalidate(addressesProvider),
                 ),
-              )
-            else
-              ...addresses.map((addr) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: GestureDetector(
-                  onTap: () {
-                    ref.read(addressesProvider.notifier).setDefaultAddress(addr.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${addr.label} set as default address'),
-                        duration: const Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                    decoration: BoxDecoration(
-                      color: AppColors.warmIvory,
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: addr.isDefault ? AppColors.oliveGreen : AppColors.white.withAlpha(180)),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: AppColors.ambientShadow,
-                          blurRadius: 16,
-                          offset: Offset(0, 8),
+                data: (addresses) => ListView(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.pagePadding,
+                      vertical: AppSpacing.xl),
+                  children: [
+                    if (addresses.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40.0),
+                        child: PremiumEmptyPanel(
+                          icon: Icons.location_off_outlined,
+                          title: 'No saved addresses yet',
+                          message:
+                              'Add an office or delivery location for faster ordering.',
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: addr.isDefault ? AppColors.oliveLight : AppColors.warmIvory,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: addr.isDefault ? AppColors.oliveGreen : AppColors.softBorder),
-                          ),
-                          child: Icon(
-                            addr.label.toLowerCase().contains('office') ? Icons.business_rounded : Icons.home_rounded,
-                            color: addr.isDefault ? AppColors.oliveGreen : AppColors.mutedText,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      addr.label,
-                                      style: AppTypography.titleSm,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                      )
+                    else
+                      ...addresses.map((addr) => Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.md),
+                            child: GestureDetector(
+                              onTap: () {
+                                ref
+                                    .read(addressesProvider.notifier)
+                                    .setDefaultAddress(addr.id);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        '${addr.label} set as default address'),
+                                    duration: const Duration(seconds: 1),
                                   ),
-                                  if (addr.isDefault) ...[
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.oliveGreen,
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Text(
-                                        'DEFAULT',
-                                        style: AppTypography.caption.copyWith(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
-                                      ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(
+                                    AppSpacing.cardPadding),
+                                decoration: BoxDecoration(
+                                  color: AppColors.white.withAlpha(18),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.card),
+                                  border: Border.all(
+                                      color: addr.isDefault
+                                          ? AppColors.warmGold
+                                          : AppColors.white.withAlpha(28)),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: AppColors.deepShadow,
+                                      blurRadius: 16,
+                                      offset: Offset(0, 8),
                                     ),
                                   ],
-                                ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: addr.isDefault
+                                            ? AppColors.warmGold.withAlpha(24)
+                                            : AppColors.white.withAlpha(12),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: addr.isDefault
+                                                ? AppColors.warmGold
+                                                : AppColors.white
+                                                    .withAlpha(24)),
+                                      ),
+                                      child: Icon(
+                                        addr.label
+                                                .toLowerCase()
+                                                .contains('office')
+                                            ? Icons.business_rounded
+                                            : Icons.home_rounded,
+                                        color: addr.isDefault
+                                            ? AppColors.warmGold
+                                            : AppColors.white.withAlpha(120),
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  addr.label,
+                                                  style: AppTypography.titleSm
+                                                      .copyWith(
+                                                          color:
+                                                              AppColors.white),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              if (addr.isDefault) ...[
+                                                const SizedBox(width: 8),
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.oliveGreen,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
+                                                  ),
+                                                  child: Text(
+                                                    'DEFAULT',
+                                                    style: AppTypography.caption
+                                                        .copyWith(
+                                                            color: Colors.white,
+                                                            fontSize: 8,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .bold),
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(addr.fullAddress,
+                                              style: AppTypography.bodySm
+                                                  .copyWith(
+                                                      color: AppColors.white
+                                                          .withAlpha(145))),
+                                        ],
+                                      ),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: Icon(Icons.edit_outlined,
+                                              color: AppColors.white
+                                                  .withAlpha(130),
+                                              size: 20),
+                                          onPressed: () =>
+                                              _showAddressFormSheet(context,
+                                                  address: addr),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                              Icons.delete_outline_rounded,
+                                              color: AppColors.terracotta,
+                                              size: 20),
+                                          onPressed: () =>
+                                              _confirmDelete(context, addr),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(addr.fullAddress, style: AppTypography.bodySm.copyWith(color: AppColors.mutedText)),
-                            ],
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.edit_outlined, color: AppColors.mutedText, size: 20),
-                              onPressed: () => _showAddressFormSheet(context, address: addr),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.terracotta, size: 20),
-                              onPressed: () => _confirmDelete(context, addr),
-                            ),
-                          ],
-                        ),
-                      ],
+                          )),
+                    const SizedBox(height: AppSpacing.xl),
+                    AppButton(
+                      label: 'Add New Address',
+                      icon: Icons.add_rounded,
+                      variant: AppButtonVariant.outline,
+                      onPressed: () => _showAddressFormSheet(context),
                     ),
-                  ),
+                  ],
                 ),
-              )),
-            const SizedBox(height: AppSpacing.xl),
-            AppButton(
-              label: 'Add New Address',
-              icon: Icons.add_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: () => _showAddressFormSheet(context),
+              ),
             ),
           ],
-          ),
         ),
       ),
     );
@@ -173,7 +234,8 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.mutedText)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppColors.mutedText)),
           ),
           TextButton(
             onPressed: () {
@@ -183,7 +245,8 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                 SnackBar(content: Text('Deleted "${address.label}"')),
               );
             },
-            child: const Text('Delete', style: TextStyle(color: AppColors.terracotta)),
+            child: const Text('Delete',
+                style: TextStyle(color: AppColors.terracotta)),
           ),
         ],
       ),
@@ -204,7 +267,7 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -228,9 +291,14 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(isEdit ? 'Edit Address' : 'Add New Address', style: AppTypography.headingMd),
+                          Text(
+                            isEdit ? 'Edit Address' : 'Add New Address',
+                            style: AppTypography.headingMd
+                                .copyWith(color: AppColors.white),
+                          ),
                           IconButton(
-                            icon: const Icon(Icons.close_rounded),
+                            icon: const Icon(Icons.close_rounded,
+                                color: AppColors.white),
                             onPressed: () => Navigator.pop(context),
                           ),
                         ],
@@ -240,14 +308,18 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                         label: 'Address Label (e.g. Home, Office)',
                         controller: labelController,
                         prefixIcon: Icons.label_outline_rounded,
-                        validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a label' : null,
+                        validator: (val) => val == null || val.trim().isEmpty
+                            ? 'Please enter a label'
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppTextField(
                         label: 'Street Address',
                         controller: streetController,
                         prefixIcon: Icons.location_on_outlined,
-                        validator: (val) => val == null || val.trim().isEmpty ? 'Please enter street address' : null,
+                        validator: (val) => val == null || val.trim().isEmpty
+                            ? 'Please enter street address'
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Row(
@@ -257,7 +329,10 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                             child: AppTextField(
                               label: 'City',
                               controller: cityController,
-                              validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                              validator: (val) =>
+                                  val == null || val.trim().isEmpty
+                                      ? 'Required'
+                                      : null,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.md),
@@ -265,7 +340,10 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                             child: AppTextField(
                               label: 'State',
                               controller: stateController,
-                              validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                              validator: (val) =>
+                                  val == null || val.trim().isEmpty
+                                      ? 'Required'
+                                      : null,
                             ),
                           ),
                         ],
@@ -276,11 +354,15 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                         controller: zipController,
                         keyboardType: TextInputType.number,
                         prefixIcon: Icons.pin_drop_outlined,
-                        validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                        validator: (val) => val == null || val.trim().isEmpty
+                            ? 'Required'
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       SwitchListTile(
-                        title: Text('Set as Default Address', style: AppTypography.titleSm),
+                        title: Text('Set as Default Address',
+                            style: AppTypography.titleSm
+                                .copyWith(color: AppColors.white)),
                         value: isDefaultValue,
                         activeThumbColor: AppColors.oliveGreen,
                         activeTrackColor: AppColors.oliveGreen.withAlpha(128),
@@ -296,7 +378,8 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
                             final newAddr = AddressModel(
-                              id: address?.id ?? 'addr_${DateTime.now().millisecondsSinceEpoch}',
+                              id: address?.id ??
+                                  'addr_${DateTime.now().millisecondsSinceEpoch}',
                               label: labelController.text.trim(),
                               street: streetController.text.trim(),
                               city: cityController.text.trim(),
@@ -306,13 +389,20 @@ class _MyAddressesScreenState extends ConsumerState<MyAddressesScreen> {
                             );
 
                             if (isEdit) {
-                              ref.read(addressesProvider.notifier).updateAddress(newAddr);
+                              ref
+                                  .read(addressesProvider.notifier)
+                                  .updateAddress(newAddr);
                             } else {
-                              ref.read(addressesProvider.notifier).addAddress(newAddr);
+                              ref
+                                  .read(addressesProvider.notifier)
+                                  .addAddress(newAddr);
                             }
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(isEdit ? 'Address updated' : 'Address added')),
+                              SnackBar(
+                                  content: Text(isEdit
+                                      ? 'Address updated'
+                                      : 'Address added')),
                             );
                           }
                         },

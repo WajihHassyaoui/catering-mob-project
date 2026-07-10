@@ -9,6 +9,7 @@ import '../../../../../core/constants/app_typography.dart';
 import '../../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../../shared/widgets/app_button.dart';
 import '../../../../../shared/widgets/app_text_field.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../../../../shared/models/user_model.dart';
 import '../../../../../shared/utils/file_picker_helper.dart';
 import '../../providers/profile_providers.dart';
@@ -28,7 +29,6 @@ ImageProvider? _getAvatarImage(String? url) {
   }
   return null;
 }
-
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -64,24 +64,21 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
 
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.oliveGreen),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('Edit Profile', style: AppTypography.headingMd.copyWith(color: AppColors.oliveGreen)),
-        centerTitle: true,
-      ),
+    return PremiumScaffold(
+      dark: true,
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding, vertical: AppSpacing.xl),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pagePadding, vertical: AppSpacing.xl),
             children: [
+              PremiumPageHeader(
+                title: 'Edit Profile',
+                subtitle: 'Update your personal details and avatar',
+                icon: Icons.edit_outlined,
+                onBack: () => context.pop(),
+              ),
               const SizedBox(height: AppSpacing.lg),
               Center(
                 child: GestureDetector(
@@ -90,13 +87,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     children: [
                       CircleAvatar(
                         radius: 50,
-                        backgroundColor: AppColors.oliveLight,
+                        backgroundColor: AppColors.terracotta,
                         backgroundImage: _getAvatarImage(user?.avatarUrl),
                         child: _getAvatarImage(user?.avatarUrl) != null
                             ? null
                             : Text(
                                 user?.initials ?? '?',
-                                style: AppTypography.displayMedium.copyWith(color: AppColors.oliveGreen, fontSize: 32),
+                                style: AppTypography.displayMedium.copyWith(
+                                    color: AppColors.white, fontSize: 32),
                               ),
                       ),
                       Positioned(
@@ -105,10 +103,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: const BoxDecoration(
-                            color: AppColors.oliveGreen,
+                            color: AppColors.warmGold,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.camera_alt_outlined, color: AppColors.white, size: 18),
+                          child: const Icon(Icons.camera_alt_outlined,
+                              color: AppColors.white, size: 18),
                         ),
                       ),
                     ],
@@ -137,7 +136,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   if (val == null || val.trim().isEmpty) {
                     return 'Please enter your email';
                   }
-                  if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(val)) {
+                  if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                      .hasMatch(val)) {
                     return 'Please enter a valid email';
                   }
                   return null;
@@ -201,7 +201,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -216,9 +216,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Profile Picture', style: AppTypography.headingMd),
+                    Text(
+                      'Profile Picture',
+                      style: AppTypography.headingMd
+                          .copyWith(color: AppColors.white),
+                    ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(Icons.close_rounded,
+                          color: AppColors.white),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -236,15 +241,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         final name = result['name'] as String;
                         final base64String = base64Encode(bytes);
                         final extension = name.split('.').last.toLowerCase();
-                        final mimeType = extension == 'png' ? 'image/png' : 'image/jpeg';
+                        final mimeType =
+                            extension == 'png' ? 'image/png' : 'image/jpeg';
                         final dataUrl = 'data:$mimeType;base64,$base64String';
-                        
+
                         final updatedUser = user.copyWith(avatarUrl: dataUrl);
                         ref.read(authProvider.notifier).updateUser(updatedUser);
-                        
+
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Profile picture uploaded successfully!')),
+                            const SnackBar(
+                                content: Text(
+                                    'Profile picture uploaded successfully!')),
                           );
                         }
                       }
@@ -266,7 +274,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ref.read(authProvider.notifier).updateUser(updatedUser);
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Avatar removed.'), duration: Duration(seconds: 1)),
+                      const SnackBar(
+                          content: Text('Avatar removed.'),
+                          duration: Duration(seconds: 1)),
                     );
                   },
                 ),

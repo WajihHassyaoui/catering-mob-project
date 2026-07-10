@@ -28,22 +28,23 @@ class _CompanyGroupOrderDetailScreenState
     extends ConsumerState<CompanyGroupOrderDetailScreen> {
   @override
   Widget build(BuildContext context) {
-    final goAsync = ref.watch(companyGroupOrderByIdProvider(widget.groupOrderId));
+    final goAsync =
+        ref.watch(companyGroupOrderByIdProvider(widget.groupOrderId));
     return goAsync.when(
       loading: () => const Scaffold(
-        backgroundColor: AppColors.creamBackground,
+        backgroundColor: AppColors.charcoal,
         body: Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
-        backgroundColor: AppColors.creamBackground,
+        backgroundColor: AppColors.charcoal,
         appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
         body: EmptyStateWidget(
           icon: Icons.cloud_off_rounded,
           title: 'Could not load group order',
           message: '$e',
           actionLabel: 'Retry',
-          onAction: () =>
-              ref.invalidate(companyGroupOrderByIdProvider(widget.groupOrderId)),
+          onAction: () => ref
+              .invalidate(companyGroupOrderByIdProvider(widget.groupOrderId)),
         ),
       ),
       data: (groupOrder) => _scaffold(context, groupOrder),
@@ -77,16 +78,16 @@ class _CompanyGroupOrderDetailScreenState
     final totalParticipants = groupOrder.participants.length;
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.charcoal),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(groupOrder.name,
-            style: AppTypography.headingMd.copyWith(color: AppColors.charcoal)),
+            style: AppTypography.headingMd.copyWith(color: AppColors.white)),
       ),
       body: SafeArea(
         child: ListView(
@@ -101,9 +102,9 @@ class _CompanyGroupOrderDetailScreenState
             Container(
               padding: const EdgeInsets.all(AppSpacing.cardPadding),
               decoration: BoxDecoration(
-                color: AppColors.warmIvory,
+                color: AppColors.white.withAlpha(18),
                 borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: AppColors.white.withAlpha(180)),
+                border: Border.all(color: AppColors.white.withAlpha(28)),
                 boxShadow: const [
                   BoxShadow(
                     color: AppColors.ambientShadow,
@@ -122,8 +123,9 @@ class _CompanyGroupOrderDetailScreenState
                           size: BadgeSize.medium),
                       Text(
                         'Created by ${groupOrder.creatorName}',
-                        style: AppTypography.caption
-                            .copyWith(color: AppColors.mutedText),
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.white.withAlpha(135),
+                        ),
                       ),
                     ],
                   ),
@@ -135,8 +137,10 @@ class _CompanyGroupOrderDetailScreenState
                       const SizedBox(width: 8),
                       Text(
                         _formatFullDate(groupOrder.deliveryDate),
-                        style: AppTypography.bodySm
-                            .copyWith(fontWeight: FontWeight.bold),
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       const Icon(Icons.schedule_outlined,
@@ -144,8 +148,10 @@ class _CompanyGroupOrderDetailScreenState
                       const SizedBox(width: 8),
                       Text(
                         groupOrder.deliveryTime,
-                        style: AppTypography.bodySm
-                            .copyWith(fontWeight: FontWeight.bold),
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -160,25 +166,33 @@ class _CompanyGroupOrderDetailScreenState
                         child: Text(
                           groupOrder.deliveryAddress,
                           style: AppTypography.bodySm
-                              .copyWith(color: AppColors.mutedText),
+                              .copyWith(color: AppColors.white.withAlpha(145)),
                         ),
                       ),
                     ],
                   ),
                   if (groupOrder.joinCode != null) ...[
-                    const Divider(height: 24, color: AppColors.softBorder),
+                    Divider(
+                      height: 24,
+                      color: AppColors.white.withAlpha(24),
+                    ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Invite Code', style: AppTypography.caption),
+                            Text(
+                              'Invite Code',
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.white.withAlpha(135),
+                              ),
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               groupOrder.joinCode!,
                               style: AppTypography.titleMd.copyWith(
-                                  color: AppColors.oliveGreen,
+                                  color: AppColors.warmGold,
                                   letterSpacing: 1.5,
                                   fontWeight: FontWeight.w800),
                             ),
@@ -190,7 +204,8 @@ class _CompanyGroupOrderDetailScreenState
                                 ClipboardData(text: groupOrder.joinCode!));
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content: Text('Invite code copied to clipboard!')),
+                                  content:
+                                      Text('Invite code copied to clipboard!')),
                             );
                           },
                           icon: const Icon(Icons.copy_rounded, size: 16),
@@ -228,8 +243,7 @@ class _CompanyGroupOrderDetailScreenState
                 Expanded(
                   child: _MetricTile(
                     title: 'Capacity',
-                    value:
-                        '$totalParticipants / ${groupOrder.maxParticipants}',
+                    value: '$totalParticipants / ${groupOrder.maxParticipants}',
                     subtitle: 'Invite limit slots filled',
                     progress: groupOrder.participantProgress,
                     color: AppColors.terracotta,
@@ -255,14 +269,15 @@ class _CompanyGroupOrderDetailScreenState
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.warmIvory,
+                  color: AppColors.white.withAlpha(18),
                   borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(color: AppColors.softBorder),
+                  border: Border.all(color: AppColors.white.withAlpha(28)),
                 ),
                 child: Text(
                   'No team members have joined this group order yet.',
-                  style: AppTypography.bodyMd
-                      .copyWith(color: AppColors.mutedText),
+                  style: AppTypography.bodyMd.copyWith(
+                    color: AppColors.white.withAlpha(145),
+                  ),
                 ),
               )
             else
@@ -284,10 +299,11 @@ class _CompanyGroupOrderDetailScreenState
                 AppSpacing.pagePadding,
                 MediaQuery.of(context).padding.bottom + AppSpacing.md,
               ),
-              decoration: const BoxDecoration(
-                color: AppColors.white,
-                border:
-                    Border(top: BorderSide(color: AppColors.softBorder)),
+              decoration: BoxDecoration(
+                color: AppColors.charcoal,
+                border: Border(
+                  top: BorderSide(color: AppColors.white.withAlpha(24)),
+                ),
               ),
               child: AppButton(
                 label: 'Close submissions',
@@ -338,14 +354,19 @@ class _MetricTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.softBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTypography.caption),
+          Text(
+            title,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.white.withAlpha(135),
+            ),
+          ),
           const SizedBox(height: 4),
           Text(value, style: AppTypography.titleLg.copyWith(color: color)),
           const SizedBox(height: 8),
@@ -361,8 +382,10 @@ class _MetricTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             subtitle,
-            style: AppTypography.caption
-                .copyWith(color: AppColors.mutedText, fontSize: 10),
+            style: AppTypography.caption.copyWith(
+              color: AppColors.white.withAlpha(120),
+              fontSize: 10,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -386,9 +409,9 @@ class _FinancialTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.softBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -408,10 +431,18 @@ class _FinancialTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Estimated Spend', style: AppTypography.caption),
+                  Text(
+                    'Estimated Spend',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.white.withAlpha(135),
+                    ),
+                  ),
                   Text(
                     '\$${estimatedTotal.toStringAsFixed(2)}',
-                    style: AppTypography.titleMd.copyWith(fontWeight: FontWeight.bold),
+                    style: AppTypography.titleMd.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -420,12 +451,13 @@ class _FinancialTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.charcoal.withAlpha(15),
+              color: AppColors.white.withAlpha(14),
               borderRadius: BorderRadius.circular(100),
+              border: Border.all(color: AppColors.white.withAlpha(24)),
             ),
             child: Text(
               'Pay via ${paymentMethod.toUpperCase()}',
-              style: AppTypography.labelSm.copyWith(color: AppColors.charcoal),
+              style: AppTypography.labelSm.copyWith(color: AppColors.white),
             ),
           ),
         ],
@@ -444,9 +476,9 @@ class _ParticipantCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.softBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,8 +491,8 @@ class _ParticipantCard extends StatelessWidget {
                 backgroundColor: AppColors.oliveLight,
                 child: Text(
                   participant.initials,
-                  style: AppTypography.labelMd
-                      .copyWith(color: AppColors.oliveGreen, fontWeight: FontWeight.bold),
+                  style: AppTypography.labelMd.copyWith(
+                      color: AppColors.oliveGreen, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -468,12 +500,16 @@ class _ParticipantCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(participant.userName, style: AppTypography.titleSm),
+                    Text(
+                      participant.userName,
+                      style: AppTypography.titleSm
+                          .copyWith(color: AppColors.white),
+                    ),
                     if (participant.department != null)
                       Text(
                         participant.department!,
                         style: AppTypography.caption
-                            .copyWith(color: AppColors.mutedText),
+                            .copyWith(color: AppColors.white.withAlpha(130)),
                       ),
                   ],
                 ),
@@ -514,10 +550,11 @@ class _ParticipantCard extends StatelessWidget {
             ],
           ),
           // Row 2: Selected meals list
-          if (participant.hasSubmitted && participant.mealSelections.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.0),
-              child: Divider(color: AppColors.softBorder),
+          if (participant.hasSubmitted &&
+              participant.mealSelections.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Divider(color: AppColors.white.withAlpha(24)),
             ),
             ...participant.mealSelections.map(
               (selection) => Padding(
@@ -527,13 +564,13 @@ class _ParticipantCard extends StatelessWidget {
                   children: [
                     Text(
                       '${selection.quantity}x  ${selection.mealName}',
-                      style: AppTypography.bodySm
-                          .copyWith(fontWeight: FontWeight.w500),
+                      style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white, fontWeight: FontWeight.w500),
                     ),
                     Text(
                       '\$${selection.subtotal.toStringAsFixed(2)}',
                       style: AppTypography.bodySm.copyWith(
-                          color: AppColors.mutedText,
+                          color: AppColors.white.withAlpha(145),
                           fontWeight: FontWeight.bold),
                     ),
                   ],

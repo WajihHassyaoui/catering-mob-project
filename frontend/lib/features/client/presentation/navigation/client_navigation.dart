@@ -7,7 +7,7 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../shared/widgets/role_navigation.dart';
 import '../../../../shared/models/order_model.dart';
 import '../providers/client_providers.dart';
-import '../screens/group_orders/client_group_orders_screen.dart';
+import '../screens/catering/client_catering_screen.dart';
 import '../screens/home/client_home_screen.dart';
 import '../screens/meals/cart_sheet.dart';
 import '../screens/meals/meals_list_screen.dart';
@@ -31,9 +31,9 @@ class ClientNavigation extends ConsumerWidget {
 
     const screens = [
       ClientHomeScreen(),
-      MealsListScreen(),
-      ClientGroupOrdersScreen(),
       MyOrdersScreen(),
+      MealsListScreen(),
+      ClientCateringScreen(),
       ClientProfileScreen(),
     ];
 
@@ -50,26 +50,24 @@ class ClientNavigation extends ConsumerWidget {
           label: 'Home',
           tooltip: 'Home',
         ),
+        RoleNavigationItem(
+          icon: Icons.receipt_long_outlined,
+          activeIcon: Icons.receipt_long_rounded,
+          label: 'Orders',
+          tooltip: 'Orders',
+          badgeCount: activeOrderCount + openGroupOrderCount,
+        ),
         const RoleNavigationItem(
           icon: Icons.restaurant_menu_outlined,
           activeIcon: Icons.restaurant_menu_rounded,
           label: 'Menu',
           tooltip: 'Menu',
         ),
-        RoleNavigationItem(
-          icon: Icons.group_outlined,
-          activeIcon: Icons.group_rounded,
-          label: 'Groups',
-          railLabel: 'Group orders',
-          tooltip: 'Group orders',
-          badgeCount: openGroupOrderCount,
-        ),
-        RoleNavigationItem(
-          icon: Icons.receipt_long_outlined,
-          activeIcon: Icons.receipt_long_rounded,
-          label: 'Orders',
-          tooltip: 'Orders',
-          badgeCount: activeOrderCount,
+        const RoleNavigationItem(
+          icon: Icons.room_service_outlined,
+          activeIcon: Icons.room_service_rounded,
+          label: 'Catering',
+          tooltip: 'Book catering',
         ),
         const RoleNavigationItem(
           icon: Icons.person_outline_rounded,
@@ -108,7 +106,8 @@ class CartFabVisibilityNotifier extends StateNotifier<bool> {
   }
 }
 
-final _showCartFabProvider = StateNotifierProvider.autoDispose<CartFabVisibilityNotifier, bool>((ref) {
+final _showCartFabProvider =
+    StateNotifierProvider.autoDispose<CartFabVisibilityNotifier, bool>((ref) {
   return CartFabVisibilityNotifier();
 });
 
@@ -118,7 +117,8 @@ class _GlobalCartFab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen<List<CartItem>>(cartProvider, (previous, next) {
-      final prevCount = previous?.fold(0, (sum, item) => sum + item.quantity) ?? 0;
+      final prevCount =
+          previous?.fold(0, (sum, item) => sum + item.quantity) ?? 0;
       final nextCount = next.fold(0, (sum, item) => sum + item.quantity);
       if (nextCount > prevCount) {
         ref.read(_showCartFabProvider.notifier).trigger();

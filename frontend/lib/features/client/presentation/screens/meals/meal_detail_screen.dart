@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/constants/app_typography.dart';
 import '../../../../../shared/models/group_order_model.dart';
 import '../../../../../shared/models/meal_model.dart';
 import '../../../../../shared/models/order_model.dart';
-import '../../../../../shared/widgets/app_button.dart';
-import '../../../../../shared/widgets/common_widgets.dart';
 import '../../../../../shared/widgets/empty_state_widget.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../providers/client_providers.dart';
 import '../../providers/profile_providers.dart';
-import 'cart_sheet.dart';
 
 class MealDetailScreen extends ConsumerWidget {
   final String mealId;
@@ -20,382 +19,382 @@ class MealDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mealAsync = ref.watch(mealByIdProvider(mealId));
-
-    return mealAsync.when(
-      loading: () => const Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
-        body: EmptyStateWidget(
-          icon: Icons.cloud_off_rounded,
-          title: 'Could not load meal',
-          message: '$e',
-          actionLabel: 'Retry',
-          onAction: () => ref.invalidate(mealByIdProvider(mealId)),
-        ),
-      ),
-      data: (meal) => _MealContent(meal: meal),
-    );
+    return ref.watch(mealByIdProvider(mealId)).when(
+          loading: () => const Scaffold(
+            backgroundColor: AppColors.charcoal,
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.warmGold),
+            ),
+          ),
+          error: (error, _) => Scaffold(
+            backgroundColor: AppColors.charcoal,
+            appBar: AppBar(),
+            body: EmptyStateWidget(
+              icon: Icons.cloud_off_rounded,
+              title: 'Could not load meal',
+              message: '$error',
+              actionLabel: 'Retry',
+              onAction: () => ref.invalidate(mealByIdProvider(mealId)),
+            ),
+          ),
+          data: (meal) => _MealContent(meal: meal),
+        );
   }
 }
 
-class _MealContent extends ConsumerWidget {
+class _MealContent extends ConsumerStatefulWidget {
   final MealModel meal;
+
   const _MealContent({required this.meal});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MealContent> createState() => _MealContentState();
+}
+
+class _MealContentState extends ConsumerState<_MealContent> {
+  int quantity = 1;
+
+  MealModel get meal => widget.meal;
+
+  @override
+  Widget build(BuildContext context) {
     final activeGroupOrder = ref.watch(activeGroupOrderProvider);
     final isFavorite =
         ref.watch(favoritesProvider).valueOrNull?.any((m) => m.id == meal.id) ??
             false;
 
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 320,
-            pinned: true,
-            stretch: true,
-            backgroundColor: AppColors.oliveGreen,
-            elevation: 0,
-            leading: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: CircleAvatar(
-                backgroundColor: AppColors.white.withAlpha(204),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AppColors.charcoal, size: 20),
-                  onPressed: () => Navigator.pop(context),
+    return PremiumScaffold(
+      dark: true,
+      body: Stack(
+        children: [
+          CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 390,
+                pinned: true,
+                stretch: true,
+                backgroundColor: AppColors.charcoal,
+                surfaceTintColor: Colors.transparent,
+                leading: _RoundAction(
+                  icon: Icons.arrow_back_rounded,
+                  onTap: () => Navigator.pop(context),
                 ),
-              ),
-            ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 12.0),
-                child: CircleAvatar(
-                  backgroundColor: AppColors.white.withAlpha(204),
-                  child: IconButton(
-                    icon: Icon(
-                      isFavorite
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_outline_rounded,
-                      color:
-                          isFavorite ? AppColors.terracotta : AppColors.charcoal,
-                      size: 20,
-                    ),
-                    onPressed: () async {
-                      try {
-                        await ref
-                            .read(favoritesProvider.notifier)
-                            .toggleFavorite(meal);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(isFavorite
-                                ? '${meal.name} removed from favorites.'
-                                : '${meal.name} added to favorites!'),
-                            duration: const Duration(seconds: 1),
-                          ));
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text('Could not update favorite: $e'),
-                            backgroundColor: AppColors.errorRed,
-                          ));
-                        }
-                      }
-                    },
+                actions: [
+                  _RoundAction(
+                    icon: isFavorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color:
+                        isFavorite ? AppColors.terracotta : AppColors.charcoal,
+                    onTap: () => _toggleFavorite(isFavorite),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  stretchModes: const [
+                    StretchMode.zoomBackground,
+                    StretchMode.blurBackground,
+                  ],
+                  background: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      meal.imageUrl == null
+                          ? Image.asset(
+                              'assets/images/platter_hero.png',
+                              fit: BoxFit.cover,
+                              alignment: Alignment.bottomCenter,
+                            )
+                          : Image.network(
+                              meal.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                'assets/images/platter_hero.png',
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x18151B16), Color(0xB5263128)],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12.0),
-                child: CartIconButton(
-                  flat: true,
-                  size: 40,
-                  backgroundColor: AppColors.white.withAlpha(204),
-                  iconColor: AppColors.charcoal,
+              SliverToBoxAdapter(
+                child: Transform.translate(
+                  offset: const Offset(0, -26),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 150),
+                    decoration: BoxDecoration(
+                      color: AppColors.charcoal,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(30),
+                      ),
+                      border: Border(
+                        top: BorderSide(
+                          color: AppColors.white.withAlpha(24),
+                        ),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                meal.categoryName ?? 'Chef curated',
+                                style: AppTypography.overline.copyWith(
+                                  color: AppColors.oliveGreen,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.star_rounded,
+                              color: AppColors.warmGold,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              meal.rating.toStringAsFixed(1),
+                              style: AppTypography.labelMd.copyWith(
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        Text(
+                          meal.name,
+                          style: AppTypography.displayMedium.copyWith(
+                            fontSize: 36,
+                            height: 1.08,
+                            color: AppColors.white,
+                          ),
+                        ).animate().fade().slideY(begin: .04),
+                        const SizedBox(height: 12),
+                        Text(
+                          meal.description,
+                          style: AppTypography.bodyMd.copyWith(
+                            color: AppColors.white.withAlpha(150),
+                            height: 1.55,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              NutritionChip(
+                                value: '${meal.calories}',
+                                label: 'kcal',
+                                icon: Icons.local_fire_department_outlined,
+                              ),
+                              const SizedBox(width: 9),
+                              NutritionChip(
+                                value: '${(meal.calories * .055).round()}g',
+                                label: 'protein',
+                                icon: Icons.fitness_center_rounded,
+                              ),
+                              const SizedBox(width: 9),
+                              NutritionChip(
+                                value: '${(meal.calories * .012).round()}g',
+                                label: 'fiber',
+                                icon: Icons.grass_rounded,
+                              ),
+                              const SizedBox(width: 9),
+                              NutritionChip(
+                                value: '${(meal.calories * .018).round()}g',
+                                label: 'sugar',
+                                icon: Icons.water_drop_outlined,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        _Section(
+                          title: 'Allergens',
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: (meal.allergens.isEmpty
+                                    ? const ['Prepared in a shared kitchen']
+                                    : meal.allergens)
+                                .map(
+                                  (allergen) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 9,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.terracotta.withAlpha(32),
+                                      borderRadius: BorderRadius.circular(100),
+                                      border: Border.all(
+                                        color:
+                                            AppColors.terracotta.withAlpha(70),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      allergen,
+                                      style: AppTypography.labelSm.copyWith(
+                                        color: AppColors.warmGold,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 26),
+                        PremiumGlassCard(
+                          dark: true,
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.schedule_rounded,
+                                color: AppColors.oliveGreen,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Delivery time',
+                                      style: AppTypography.caption.copyWith(
+                                        color: AppColors.white.withAlpha(135),
+                                      ),
+                                    ),
+                                    Text(
+                                      'Today, 12:30 PM – 1:00 PM',
+                                      style: AppTypography.labelLg.copyWith(
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                meal.prepTime,
+                                style: AppTypography.labelMd.copyWith(
+                                  color: AppColors.oliveGreen,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
-            flexibleSpace: FlexibleSpaceBar(
-              stretchModes: const [
-                StretchMode.zoomBackground,
-                StretchMode.blurBackground,
-              ],
-              background: Stack(
-                fit: StackFit.expand,
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                15,
+                20,
+                MediaQuery.paddingOf(context).bottom + 14,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.charcoal.withAlpha(250),
+                border: Border(
+                  top: BorderSide(color: AppColors.white.withAlpha(24)),
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.cardShadow,
+                    blurRadius: 26,
+                    offset: Offset(0, -10),
+                  ),
+                ],
+              ),
+              child: Row(
                 children: [
-                  if (meal.imageUrl != null)
-                    Image.network(meal.imageUrl!, fit: BoxFit.cover)
-                  else
-                    Container(
-                      color: AppColors.oliveLight,
-                      child: const Icon(Icons.restaurant_rounded,
-                          size: 80, color: AppColors.oliveGreen),
-                    ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black45],
-                      ),
+                  _QuantitySelector(
+                    quantity: quantity,
+                    onMinus:
+                        quantity > 1 ? () => setState(() => quantity--) : null,
+                    onPlus: () => setState(() => quantity++),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PremiumButton(
+                      label: activeGroupOrder == null
+                          ? 'Start Order · \$${(meal.price * quantity).toStringAsFixed(2)}'
+                          : 'Submit · \$${(meal.price * quantity).toStringAsFixed(2)}',
+                      onPressed: () => activeGroupOrder == null
+                          ? _addToCart()
+                          : _submitToGroup(activeGroupOrder),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          SliverList(
-            delegate: SliverChildListDelegate([
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pagePadding,
-                  AppSpacing.xl,
-                  AppSpacing.pagePadding,
-                  AppSpacing.huge,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: AppColors.oliveLight,
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                          child: Text(
-                            meal.categoryName ?? 'Curated menu',
-                            style: AppTypography.labelSm
-                                .copyWith(color: AppColors.oliveGreen),
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            const Icon(Icons.star_rounded,
-                                color: AppColors.warmGold, size: 18),
-                            const SizedBox(width: 4),
-                            Text(
-                              meal.rating.toStringAsFixed(1),
-                              style: AppTypography.labelMd
-                                  .copyWith(fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '(${meal.reviewCount} reviews)',
-                              style: AppTypography.caption
-                                  .copyWith(color: AppColors.mutedText),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            meal.name,
-                            style: AppTypography.displayMedium
-                                .copyWith(fontSize: 26),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Text(
-                          meal.formattedPrice,
-                          style: AppTypography.displayMedium.copyWith(
-                            fontSize: 26,
-                            color: AppColors.oliveGreen,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      meal.description,
-                      style: AppTypography.bodyMd
-                          .copyWith(color: AppColors.charcoal, height: 1.5),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    const SectionHeader(
-                      title: 'Nutritional Info',
-                      subtitle:
-                          'Key indicators calculated per standard serving size.',
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _StatCard(
-                            icon: Icons.local_fire_department_outlined,
-                            value: '${meal.calories} kcal',
-                            label: 'Calories',
-                            color: AppColors.terracotta,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: _StatCard(
-                            icon: Icons.schedule_outlined,
-                            value: meal.prepTime,
-                            label: 'Prep Time',
-                            color: AppColors.warmGold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    if (meal.dietaryTags.isNotEmpty ||
-                        meal.allergens.isNotEmpty) ...[
-                      const SectionHeader(
-                        title: 'Dietary & Allergens',
-                        subtitle:
-                            'Clear flags indicating specific diets and food restrictions.',
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          ...meal.dietaryTags.map(
-                            (tag) => InfoPill(
-                              icon: Icons.check_circle_outline_rounded,
-                              label: tag,
-                              color: AppColors.oliveGreen,
-                            ),
-                          ),
-                          ...meal.allergens.map(
-                            (allergen) => InfoPill(
-                              icon: Icons.warning_amber_rounded,
-                              label: 'Contains $allergen',
-                              color: AppColors.terracotta,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-                    ],
-                    if (meal.ingredients.isNotEmpty) ...[
-                      const SectionHeader(
-                        title: 'Ingredients',
-                        subtitle: 'Selected raw contents of this fresh recipe.',
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      GridView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 5,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 8,
-                        ),
-                        itemCount: meal.ingredients.length,
-                        itemBuilder: (context, index) {
-                          return Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.oliveGreen,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  meal.ingredients[index],
-                                  style: AppTypography.bodySm
-                                      .copyWith(color: AppColors.charcoal),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ]),
-          ),
         ],
-      ),
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.pagePadding,
-          AppSpacing.md,
-          AppSpacing.pagePadding,
-          MediaQuery.of(context).padding.bottom + AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          border: const Border(top: BorderSide(color: AppColors.softBorder)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(10),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
-            ),
-          ],
-        ),
-        child: activeGroupOrder != null
-            ? AppButton(
-                label: 'Submit to ${activeGroupOrder.name}',
-                icon: Icons.group_add_rounded,
-                onPressed: () => _submitToGroup(context, ref, activeGroupOrder),
-              )
-            : AppButton(
-                label: 'Add to cart',
-                icon: Icons.add_shopping_cart_rounded,
-                onPressed: () {
-                  ref.read(cartProvider.notifier).addItem(CartItem(
-                        mealId: meal.id,
-                        mealName: meal.name,
-                        mealImageUrl: meal.imageUrl,
-                        unitPrice: meal.price,
-                      ));
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('${meal.name} added to cart.'),
-                    duration: const Duration(seconds: 1),
-                  ));
-                },
-              ),
       ),
     );
   }
 
-  Future<void> _submitToGroup(
-    BuildContext context,
-    WidgetRef ref,
-    GroupOrder groupOrder,
-  ) async {
-    if (groupOrder.budgetPerPerson != null && meal.price > groupOrder.budgetPerPerson!) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Meal price (\$${meal.price.toStringAsFixed(2)}) exceeds individual budget limit (\$${groupOrder.budgetPerPerson!.toStringAsFixed(2)})'),
-        backgroundColor: AppColors.errorRed,
-        duration: const Duration(seconds: 1),
-      ));
+  Future<void> _toggleFavorite(bool isFavorite) async {
+    try {
+      await ref.read(favoritesProvider.notifier).toggleFavorite(meal);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isFavorite
+                  ? '${meal.name} removed from favorites'
+                  : '${meal.name} saved to favorites',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$error')));
+      }
+    }
+  }
+
+  void _addToCart() {
+    ref.read(cartProvider.notifier).addItem(
+          CartItem(
+            mealId: meal.id,
+            mealName: meal.name,
+            mealImageUrl: meal.imageUrl,
+            unitPrice: meal.price,
+            quantity: quantity,
+          ),
+        );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$quantity × ${meal.name} added to your order')),
+    );
+  }
+
+  Future<void> _submitToGroup(GroupOrder groupOrder) async {
+    if (groupOrder.budgetPerPerson != null &&
+        meal.price * quantity > groupOrder.budgetPerPerson!) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('This selection exceeds the group budget')),
+      );
       return;
     }
-
     try {
       await ref.read(groupOrdersRepositoryProvider).submitItems(
         groupOrder.id,
@@ -403,75 +402,103 @@ class _MealContent extends ConsumerWidget {
           GroupOrderMealSelection(
             mealId: meal.id,
             mealName: meal.name,
-            quantity: 1,
+            quantity: quantity,
             unitPrice: meal.price,
           ),
         ],
       );
       ref.invalidate(myGroupOrdersProvider);
       ref.read(activeGroupOrderProvider.notifier).state = null;
-      ref.read(clientNavIndexProvider.notifier).state = 2;
-      if (context.mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              Text('Meal "${meal.name}" submitted to "${groupOrder.name}".'),
-          backgroundColor: AppColors.oliveGreen,
-          duration: const Duration(seconds: 1),
-        ));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Could not submit: $e'),
-          backgroundColor: AppColors.errorRed,
-          duration: const Duration(seconds: 1),
-        ));
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$error')));
       }
     }
   }
 }
 
-class _StatCard extends StatelessWidget {
+class _RoundAction extends StatelessWidget {
   final IconData icon;
-  final String value;
-  final String label;
+  final VoidCallback onTap;
   final Color color;
 
-  const _StatCard({
+  const _RoundAction({
     required this.icon,
-    required this.value,
-    required this.label,
-    required this.color,
+    required this.onTap,
+    this.color = AppColors.white,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.warmIvory,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.softBorder),
-      ),
-      child: Column(
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(8),
+        child: IconButton.filled(
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.charcoal.withAlpha(210),
+            foregroundColor: color,
+          ),
+          icon: Icon(icon, size: 20),
+        ),
+      );
+}
+
+class _Section extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const _Section({required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: color.withAlpha(22),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 18),
+          Text(
+            title,
+            style: AppTypography.headingSm.copyWith(color: AppColors.white),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(value, style: AppTypography.titleMd),
-          Text(label,
-              style:
-                  AppTypography.caption.copyWith(color: AppColors.mutedText)),
+          const SizedBox(height: 11),
+          child,
         ],
-      ),
-    );
-  }
+      );
+}
+
+class _QuantitySelector extends StatelessWidget {
+  final int quantity;
+  final VoidCallback? onMinus;
+  final VoidCallback onPlus;
+
+  const _QuantitySelector({
+    required this.quantity,
+    required this.onMinus,
+    required this.onPlus,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: AppColors.white.withAlpha(18),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.white.withAlpha(28)),
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              onPressed: onMinus,
+              icon: const Icon(Icons.remove_rounded, size: 18),
+            ),
+            Text(
+              '$quantity',
+              style: AppTypography.labelLg.copyWith(color: AppColors.white),
+            ),
+            IconButton(
+              onPressed: onPlus,
+              icon: const Icon(Icons.add_rounded, size: 18),
+            ),
+          ],
+        ),
+      );
 }

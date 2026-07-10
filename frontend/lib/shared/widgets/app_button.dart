@@ -139,9 +139,13 @@ class _AppButtonState extends State<AppButton> {
     if (!_enabled) return null;
     switch (widget.variant) {
       case AppButtonVariant.primary:
-        return AppColors.primaryGradient;
-      case AppButtonVariant.secondary:
         return AppColors.warmGradient;
+      case AppButtonVariant.secondary:
+        return const LinearGradient(
+          colors: [AppColors.deepOlive, AppColors.oliveGreen],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
       case AppButtonVariant.outline:
       case AppButtonVariant.ghost:
       case AppButtonVariant.danger:
@@ -150,43 +154,42 @@ class _AppButtonState extends State<AppButton> {
   }
 
   Color get _backgroundColor {
-    if (!_enabled) return AppColors.softBeige;
+    if (!_enabled) return AppColors.white.withAlpha(18);
     switch (widget.variant) {
       case AppButtonVariant.primary:
-        return AppColors.oliveGreen;
-      case AppButtonVariant.secondary:
         return AppColors.terracotta;
+      case AppButtonVariant.secondary:
+        return AppColors.oliveGreen;
       case AppButtonVariant.outline:
-        return AppColors.warmIvory;
+        return AppColors.white.withAlpha(14);
       case AppButtonVariant.ghost:
-        return AppColors.creamCanvas;
+        return AppColors.white.withAlpha(10);
       case AppButtonVariant.danger:
         return AppColors.errorRed;
     }
   }
 
   Color get _foregroundColor {
-    if (!_enabled) return AppColors.mutedText;
+    if (!_enabled) return AppColors.white.withAlpha(95);
     switch (widget.variant) {
       case AppButtonVariant.primary:
       case AppButtonVariant.secondary:
       case AppButtonVariant.danger:
         return AppColors.white;
       case AppButtonVariant.outline:
-        return AppColors.oliveGreen;
+        return AppColors.warmGold;
       case AppButtonVariant.ghost:
-        return AppColors.charcoal;
+        return AppColors.white.withAlpha(190);
     }
   }
 
   Border? get _border {
-    if (!_enabled) return Border.all(color: AppColors.lightBorder);
+    if (!_enabled) return Border.all(color: AppColors.white.withAlpha(20));
     switch (widget.variant) {
       case AppButtonVariant.outline:
-        return Border.all(
-            color: AppColors.oliveGreen.withAlpha(150), width: 1.2);
+        return Border.all(color: AppColors.warmGold.withAlpha(125), width: 1.2);
       case AppButtonVariant.ghost:
-        return Border.all(color: AppColors.softBorder, width: 1.2);
+        return Border.all(color: AppColors.white.withAlpha(24), width: 1.2);
       case AppButtonVariant.primary:
       case AppButtonVariant.secondary:
       case AppButtonVariant.danger:
@@ -201,6 +204,7 @@ class _AppButtonState extends State<AppButton> {
       case AppButtonVariant.danger:
         return AppColors.errorRed.withAlpha(55);
       case AppButtonVariant.primary:
+        return AppColors.terracotta.withAlpha(60);
       case AppButtonVariant.outline:
       case AppButtonVariant.ghost:
         return AppColors.oliveGreen.withAlpha(55);
@@ -260,7 +264,7 @@ class _AppButtonState extends State<AppButton> {
         return AppColors.white;
       case AppButtonVariant.outline:
       case AppButtonVariant.ghost:
-        return AppColors.oliveGreen;
+        return AppColors.warmGold;
     }
   }
 }

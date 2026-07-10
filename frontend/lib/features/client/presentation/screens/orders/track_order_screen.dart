@@ -6,9 +6,9 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/constants/app_typography.dart';
 import '../../../../../shared/models/order_model.dart';
-import '../../../../../shared/widgets/empty_state_widget.dart';
 import '../../../../../shared/widgets/status_badge.dart';
 import '../../../../../shared/widgets/common_widgets.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../providers/client_providers.dart';
 
 class TrackOrderScreen extends ConsumerStatefulWidget {
@@ -20,7 +20,8 @@ class TrackOrderScreen extends ConsumerStatefulWidget {
   ConsumerState<TrackOrderScreen> createState() => _TrackOrderScreenState();
 }
 
-class _TrackOrderScreenState extends ConsumerState<TrackOrderScreen> with SingleTickerProviderStateMixin {
+class _TrackOrderScreenState extends ConsumerState<TrackOrderScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _mapController;
 
   @override
@@ -43,13 +44,12 @@ class _TrackOrderScreenState extends ConsumerState<TrackOrderScreen> with Single
     final orderAsync = ref.watch(orderByIdProvider(widget.orderId));
     return orderAsync.when(
       loading: () => const Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: AppColors.charcoal,
+        body: PremiumLoadingPanel(message: 'Loading order...'),
       ),
       error: (e, _) => Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
-        body: EmptyStateWidget(
+        backgroundColor: AppColors.charcoal,
+        body: PremiumEmptyPanel(
           icon: Icons.cloud_off_rounded,
           title: 'Could not load order',
           message: '$e',
@@ -62,25 +62,20 @@ class _TrackOrderScreenState extends ConsumerState<TrackOrderScreen> with Single
   }
 
   Widget _scaffold(BuildContext context, OrderModel order) {
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.oliveGreen),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'Track Order: ${order.orderNumber}',
-          style: AppTypography.headingMd.copyWith(color: AppColors.oliveGreen),
-        ),
-        centerTitle: true,
-      ),
+    return PremiumScaffold(
+      dark: true,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding, vertical: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pagePadding, vertical: AppSpacing.lg),
           children: [
+            PremiumPageHeader(
+              title: 'Track Order',
+              subtitle: order.orderNumber,
+              icon: Icons.local_shipping_outlined,
+              onBack: () => context.pop(),
+            ),
+            const SizedBox(height: AppSpacing.xl),
             _LiveStatusHeader(order: order),
             const SizedBox(height: AppSpacing.lg),
             _LiveRouteMap(status: order.status, animation: _mapController),
@@ -110,12 +105,12 @@ class _LiveStatusHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
-            color: AppColors.ambientShadow,
+            color: AppColors.deepShadow,
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -128,15 +123,18 @@ class _LiveStatusHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  order.status == 'delivered' ? 'Delivered successfully' : 'On its way',
-                  style: AppTypography.titleLg.copyWith(color: AppColors.oliveGreen),
+                  order.status == 'delivered'
+                      ? 'Delivered successfully'
+                      : 'On its way',
+                  style: AppTypography.titleLg.copyWith(color: AppColors.white),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   order.status == 'delivered'
                       ? 'Arrived at ${order.deliveryTime}'
                       : 'Estimated delivery: ${order.deliveryTime ?? "12:30 PM"}',
-                  style: AppTypography.bodySm.copyWith(color: AppColors.mutedText),
+                  style: AppTypography.bodySm
+                      .copyWith(color: AppColors.white.withAlpha(145)),
                 ),
               ],
             ),
@@ -180,12 +178,12 @@ class _LiveRouteMap extends StatelessWidget {
     return Container(
       height: 180,
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
-            color: AppColors.ambientShadow,
+            color: AppColors.deepShadow,
             blurRadius: 20,
             offset: Offset(0, 10),
           ),
@@ -210,7 +208,8 @@ class _LiveRouteMap extends StatelessWidget {
                 animation: animation,
                 builder: (context, child) {
                   return CustomPaint(
-                    painter: _RoutePainter(progress: progress, animVal: animation.value),
+                    painter: _RoutePainter(
+                        progress: progress, animVal: animation.value),
                   );
                 },
               ),
@@ -221,18 +220,22 @@ class _LiveRouteMap extends StatelessWidget {
                 bottom: 12,
                 left: 12,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppColors.oliveGreen,
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.flash_on_rounded, color: AppColors.white, size: 14),
+                      const Icon(Icons.flash_on_rounded,
+                          color: AppColors.white, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         'Driver is 3 mins away',
-                        style: AppTypography.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.bold),
+                        style: AppTypography.caption.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -288,7 +291,8 @@ class _RoutePainter extends CustomPainter {
 
     final path = Path()
       ..moveTo(startPt.dx, startPt.dy)
-      ..cubicTo(controlPt1.dx, controlPt1.dy, controlPt2.dx, controlPt2.dy, endPt.dx, endPt.dy);
+      ..cubicTo(controlPt1.dx, controlPt1.dy, controlPt2.dx, controlPt2.dy,
+          endPt.dx, endPt.dy);
 
     canvas.drawPath(path, roadPaint);
 
@@ -311,7 +315,8 @@ class _RoutePainter extends CustomPainter {
         if (tangent != null) {
           final pos = tangent.position;
           final pulsePaint = Paint()
-            ..color = AppColors.oliveGreen.withAlpha((70 * (1 - animVal)).toInt())
+            ..color =
+                AppColors.oliveGreen.withAlpha((70 * (1 - animVal)).toInt())
             ..style = PaintingStyle.fill;
           canvas.drawCircle(pos, 16.0 * animVal, pulsePaint);
 
@@ -348,11 +353,31 @@ class _VerticalTimeline extends StatelessWidget {
   const _VerticalTimeline({required this.order});
 
   static const _steps = [
-    ('pending', 'Order Received', 'Your request has been sent to our kitchen team.'),
-    ('confirmed', 'Order Confirmed', 'The kitchen has accepted your request and scheduled prep.'),
-    ('preparing', 'Meals Preparing', 'Our culinary team is hand-crafting your meal boxes.'),
-    ('out_for_delivery', 'Out for Delivery', 'The dispatcher has collected your boxes and is driving.'),
-    ('delivered', 'Delivered', 'The boxes have been dropped off at your company workspace.'),
+    (
+      'pending',
+      'Order Received',
+      'Your request has been sent to our kitchen team.'
+    ),
+    (
+      'confirmed',
+      'Order Confirmed',
+      'The kitchen has accepted your request and scheduled prep.'
+    ),
+    (
+      'preparing',
+      'Meals Preparing',
+      'Our culinary team is hand-crafting your meal boxes.'
+    ),
+    (
+      'out_for_delivery',
+      'Out for Delivery',
+      'The dispatcher has collected your boxes and is driving.'
+    ),
+    (
+      'delivered',
+      'Delivered',
+      'The boxes have been dropped off at your company workspace.'
+    ),
   ];
 
   @override
@@ -363,9 +388,9 @@ class _VerticalTimeline extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Column(
         children: List.generate(_steps.length, (i) {
@@ -384,24 +409,32 @@ class _VerticalTimeline extends StatelessWidget {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        color: completed ? AppColors.oliveGreen : Colors.transparent,
+                        color: completed
+                            ? AppColors.sageGreen
+                            : Colors.transparent,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: completed ? AppColors.oliveGreen : AppColors.softBorder,
+                          color: completed
+                              ? AppColors.sageGreen
+                              : AppColors.white.withAlpha(28),
                           width: 2,
                         ),
                       ),
                       child: Icon(
                         completed ? Icons.check_rounded : Icons.circle_outlined,
                         size: 14,
-                        color: completed ? AppColors.white : AppColors.mutedText,
+                        color: completed
+                            ? AppColors.white
+                            : AppColors.white.withAlpha(115),
                       ),
                     ),
                     if (!isLast)
                       Expanded(
                         child: Container(
                           width: 2,
-                          color: i < clampedIdx ? AppColors.oliveGreen : AppColors.softBorder,
+                          color: i < clampedIdx
+                              ? AppColors.sageGreen
+                              : AppColors.white.withAlpha(24),
                         ),
                       ),
                   ],
@@ -416,14 +449,20 @@ class _VerticalTimeline extends StatelessWidget {
                         Text(
                           step.$2,
                           style: AppTypography.titleSm.copyWith(
-                            color: isCurrent ? AppColors.oliveGreen : (completed ? AppColors.charcoal : AppColors.mutedText),
-                            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+                            color: isCurrent
+                                ? AppColors.warmGold
+                                : (completed
+                                    ? AppColors.white
+                                    : AppColors.white.withAlpha(120)),
+                            fontWeight:
+                                isCurrent ? FontWeight.bold : FontWeight.normal,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           step.$3,
-                          style: AppTypography.bodySm.copyWith(color: AppColors.mutedText),
+                          style: AppTypography.bodySm
+                              .copyWith(color: AppColors.white.withAlpha(145)),
                         ),
                       ],
                     ),
@@ -448,9 +487,9 @@ class _OrderSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,58 +500,73 @@ class _OrderSummaryCard extends StatelessWidget {
                   children: [
                     Text(
                       '${item.quantity} x ',
-                      style: AppTypography.titleSm.copyWith(color: AppColors.oliveGreen),
+                      style: AppTypography.titleSm
+                          .copyWith(color: AppColors.warmGold),
                     ),
                     Expanded(
                       child: Text(
                         item.mealName,
-                        style: AppTypography.bodySm,
+                        style: AppTypography.bodySm
+                            .copyWith(color: AppColors.white.withAlpha(170)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Text(
                       '\$${item.subtotal.toStringAsFixed(2)}',
-                      style: AppTypography.labelSm,
+                      style: AppTypography.labelSm
+                          .copyWith(color: AppColors.white),
                     ),
                   ],
                 ),
               )),
-          const Divider(color: AppColors.softBorder),
+          Divider(color: AppColors.white.withAlpha(24)),
           const SizedBox(height: AppSpacing.xs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Subtotal', style: AppTypography.bodySm.copyWith(color: AppColors.mutedText)),
-              Text('\$${order.subtotal.toStringAsFixed(2)}', style: AppTypography.bodySm),
+              Text('Subtotal',
+                  style: AppTypography.bodySm
+                      .copyWith(color: AppColors.white.withAlpha(145))),
+              Text('\$${order.subtotal.toStringAsFixed(2)}',
+                  style: AppTypography.bodySm.copyWith(color: AppColors.white)),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Delivery Fee', style: AppTypography.bodySm.copyWith(color: AppColors.mutedText)),
-              Text('\$${order.deliveryFee.toStringAsFixed(2)}', style: AppTypography.bodySm),
+              Text('Delivery Fee',
+                  style: AppTypography.bodySm
+                      .copyWith(color: AppColors.white.withAlpha(145))),
+              Text('\$${order.deliveryFee.toStringAsFixed(2)}',
+                  style: AppTypography.bodySm.copyWith(color: AppColors.white)),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Tax', style: AppTypography.bodySm.copyWith(color: AppColors.mutedText)),
-              Text('\$${order.tax.toStringAsFixed(2)}', style: AppTypography.bodySm),
+              Text('Tax',
+                  style: AppTypography.bodySm
+                      .copyWith(color: AppColors.white.withAlpha(145))),
+              Text('\$${order.tax.toStringAsFixed(2)}',
+                  style: AppTypography.bodySm.copyWith(color: AppColors.white)),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          const Divider(color: AppColors.softBorder),
+          Divider(color: AppColors.white.withAlpha(24)),
           const SizedBox(height: AppSpacing.xs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Total', style: AppTypography.titleSm),
+              Text('Total',
+                  style:
+                      AppTypography.titleSm.copyWith(color: AppColors.white)),
               Text(
                 '\$${order.total.toStringAsFixed(2)}',
-                style: AppTypography.titleMd.copyWith(color: AppColors.terracotta),
+                style:
+                    AppTypography.titleMd.copyWith(color: AppColors.warmGold),
               ),
             ],
           ),

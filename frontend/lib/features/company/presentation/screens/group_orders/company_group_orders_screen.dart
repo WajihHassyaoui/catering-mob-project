@@ -20,7 +20,7 @@ class CompanyGroupOrdersScreen extends ConsumerWidget {
     final groupOrdersAsync = ref.watch(companyGroupOrdersProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: groupOrdersAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -32,69 +32,73 @@ class CompanyGroupOrdersScreen extends ConsumerWidget {
             onAction: () => ref.invalidate(companyGroupOrdersProvider),
           ),
           data: (groupOrders) => groupOrders.isEmpty
-            ? EmptyStateWidget(
-                icon: Icons.group_outlined,
-                title: 'No group orders',
-                message:
-                    'Create your first team lunch order with a guided setup.',
-                actionLabel: 'Start wizard',
-                onAction: () => _showWizard(context),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pagePadding,
-                  AppSpacing.xl,
-                  AppSpacing.pagePadding,
-                  AppSpacing.huge,
-                ),
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Group orders',
-                                style: AppTypography.displayMedium
-                                    .copyWith(fontSize: 34)),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              'Publish team lunches with clear deadlines and invite codes.',
-                              style: AppTypography.bodyMd
-                                  .copyWith(color: AppColors.mutedText),
-                            ),
-                          ],
-                        ),
-                      ),
-                      AppButton(
-                        label: 'Create',
-                        icon: Icons.add_rounded,
-                        fullWidth: false,
-                        size: AppButtonSize.small,
-                        onPressed: () => _showWizard(context),
-                      ),
-                    ],
+              ? EmptyStateWidget(
+                  icon: Icons.group_outlined,
+                  title: 'No group orders',
+                  message:
+                      'Create your first team lunch order with a guided setup.',
+                  actionLabel: 'Start wizard',
+                  onAction: () => _showWizard(context),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pagePadding,
+                    AppSpacing.xl,
+                    AppSpacing.pagePadding,
+                    AppSpacing.huge,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  _WizardPreview(onTap: () => _showWizard(context)),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  const SectionHeader(
-                    title: 'Organizer board',
-                    subtitle:
-                        'Track participation, deadlines, and estimated spend.',
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ...groupOrders.asMap().entries.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                          child: _CompanyGroupOrderCard(
-                            groupOrder: entry.value,
-                            index: entry.key,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Group orders',
+                                  style: AppTypography.displayMedium.copyWith(
+                                    fontSize: 34,
+                                    color: AppColors.white,
+                                  )),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                'Publish team lunches with clear deadlines and invite codes.',
+                                style: AppTypography.bodyMd.copyWith(
+                                  color: AppColors.white.withAlpha(150),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                ],
-              ),
+                        AppButton(
+                          label: 'Create',
+                          icon: Icons.add_rounded,
+                          fullWidth: false,
+                          size: AppButtonSize.small,
+                          onPressed: () => _showWizard(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    _WizardPreview(onTap: () => _showWizard(context)),
+                    const SizedBox(height: AppSpacing.sectionSpacing),
+                    const SectionHeader(
+                      title: 'Organizer board',
+                      subtitle:
+                          'Track participation, deadlines, and estimated spend.',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    ...groupOrders.asMap().entries.map(
+                          (entry) => Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.lg),
+                            child: _CompanyGroupOrderCard(
+                              groupOrder: entry.value,
+                              index: entry.key,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -126,11 +130,16 @@ class CompanyGroupOrdersScreen extends ConsumerWidget {
                 labels: ['Menu', 'Place', 'Time', 'Invite', 'Review'],
               ),
               const SizedBox(height: AppSpacing.xl),
-              Text('Start with a menu package', style: AppTypography.titleLg),
+              Text(
+                'Start with a menu package',
+                style: AppTypography.titleLg.copyWith(color: AppColors.white),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'The full wizard can connect to the backend later. This preview keeps the UX shape ready.',
-                style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+                style: AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(145),
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               AppButton(
@@ -222,9 +231,9 @@ class _CompanyGroupOrderCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          color: AppColors.warmIvory,
+          color: AppColors.white.withAlpha(18),
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
+          border: Border.all(color: AppColors.white.withAlpha(28)),
           boxShadow: const [
             BoxShadow(
               color: AppColors.ambientShadow,
@@ -254,13 +263,16 @@ class _CompanyGroupOrderCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(groupOrder.name,
-                          style: AppTypography.titleMd,
+                          style: AppTypography.titleMd.copyWith(
+                            color: AppColors.white,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),
                       Text(
                         groupOrder.menuPackageName ?? 'Custom menu package',
-                        style: AppTypography.bodySm
-                            .copyWith(color: AppColors.mutedText),
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white.withAlpha(145),
+                        ),
                       ),
                     ],
                   ),
@@ -309,8 +321,9 @@ class _CompanyGroupOrderCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Deadline ${groupOrder.deadlineCountdown}',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText)),
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.white.withAlpha(145),
+                    )),
                 Text(
                   groupOrder.estimatedTotal == null
                       ? 'Draft estimate'
@@ -367,7 +380,12 @@ class _ProgressLine extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: AppTypography.caption),
+            Text(
+              label,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.white.withAlpha(135),
+              ),
+            ),
             Text(valueLabel,
                 style: AppTypography.caption
                     .copyWith(color: color, fontWeight: FontWeight.w700)),

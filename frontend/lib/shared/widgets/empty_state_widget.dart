@@ -32,22 +32,22 @@ class EmptyStateWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 104,
-              height: 104,
+              width: 86,
+              height: 86,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    (iconColor ?? AppColors.oliveGreen).withAlpha(38),
-                    AppColors.warmIvory,
+                    (iconColor ?? AppColors.terracotta).withAlpha(45),
+                    AppColors.white.withAlpha(14),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(color: AppColors.white.withAlpha(180)),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: AppColors.white.withAlpha(32)),
                 boxShadow: const [
                   BoxShadow(
-                    color: AppColors.ambientShadow,
+                    color: AppColors.deepShadow,
                     blurRadius: 28,
                     offset: Offset(0, 16),
                   ),
@@ -55,8 +55,8 @@ class EmptyStateWidget extends StatelessWidget {
               ),
               child: Icon(
                 icon,
-                size: 44,
-                color: (iconColor ?? AppColors.oliveGreen).withAlpha(180),
+                size: 38,
+                color: iconColor ?? AppColors.warmGold,
               ),
             )
                 .animate()
@@ -69,7 +69,7 @@ class EmptyStateWidget extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             Text(
               title,
-              style: AppTypography.titleLg.copyWith(color: AppColors.charcoal),
+              style: AppTypography.headingSm.copyWith(color: AppColors.white),
               textAlign: TextAlign.center,
             )
                 .animate()
@@ -78,7 +78,9 @@ class EmptyStateWidget extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               message,
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+              style: AppTypography.bodyMd.copyWith(
+                color: AppColors.white.withAlpha(155),
+              ),
               textAlign: TextAlign.center,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
@@ -137,12 +139,12 @@ class LoadingSkeleton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.shimmerBase,
+        color: AppColors.white.withAlpha(20),
         borderRadius: borderRadius ?? BorderRadius.circular(AppRadius.sm),
       ),
     ).animate(onPlay: (c) => c.repeat()).shimmer(
           duration: 1200.ms,
-          color: AppColors.shimmerHighlight,
+          color: AppColors.white.withAlpha(34),
         );
   }
 }
@@ -157,12 +159,12 @@ class CardSkeleton extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.softBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
-            color: AppColors.ambientShadow,
+            color: AppColors.deepShadow,
             blurRadius: 22,
             offset: Offset(0, 12),
           ),

@@ -15,7 +15,7 @@ class AppTheme {
         canvasColor: AppColors.creamBackground,
         textTheme: AppTypography.textTheme,
         visualDensity: VisualDensity.standard,
-        splashFactory: InkSparkle.splashFactory,
+        splashFactory: InkRipple.splashFactory,
         appBarTheme: _appBarTheme,
         elevatedButtonTheme: _elevatedButtonTheme,
         outlinedButtonTheme: _outlinedButtonTheme,
@@ -78,8 +78,8 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.outfit(
-          fontSize: 18,
+        titleTextStyle: GoogleFonts.playfairDisplay(
+          fontSize: 20,
           fontWeight: FontWeight.w700,
           color: AppColors.charcoal,
           letterSpacing: 0,
@@ -98,10 +98,10 @@ class AppTheme {
   static ElevatedButtonThemeData get _elevatedButtonTheme =>
       ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.oliveGreen,
+          backgroundColor: AppColors.terracotta,
           foregroundColor: AppColors.white,
           elevation: 8,
-          shadowColor: AppColors.deepShadow,
+          shadowColor: AppColors.terracotta.withAlpha(70),
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.button),

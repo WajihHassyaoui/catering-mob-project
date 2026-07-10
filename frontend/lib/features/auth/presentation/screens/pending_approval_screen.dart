@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/premium_auth_components.dart';
 import '../providers/auth_provider.dart';
 
 class PendingApprovalScreen extends ConsumerWidget {
@@ -13,85 +14,88 @@ class PendingApprovalScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.pagePadding),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: AppColors.goldLight,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      color: AppColors.warmGold.withAlpha(100), width: 3),
-                ),
-                child: const Icon(Icons.schedule_rounded,
-                    size: 48, color: AppColors.warmGold),
-              )
-                  .animate()
-                  .scale(duration: 600.ms, curve: Curves.elasticOut)
-                  .fade(duration: 400.ms),
-              const SizedBox(height: AppSpacing.xxxl),
-              Text(
-                'Application Submitted!',
-                style: AppTypography.headingLg,
-                textAlign: TextAlign.center,
-              ).animate().fade(delay: 300.ms, duration: 400.ms),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                "Your company account is pending review by our team. We'll notify you by email once it's approved.",
-                style:
-                    AppTypography.bodyLg.copyWith(color: AppColors.mutedText),
-                textAlign: TextAlign.center,
-              ).animate().fade(delay: 450.ms, duration: 400.ms),
-              const SizedBox(height: AppSpacing.xxxl),
-              const _TimelineStep(
-                icon: Icons.check_circle_rounded,
-                label: 'Application Submitted',
-                description: 'Your company details have been received.',
-                isCompleted: true,
-                index: 0,
+    return PremiumAuthScaffold(
+      dark: true,
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.pagePadding),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: AppColors.warmGold.withAlpha(25),
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: AppColors.warmGold.withAlpha(100), width: 3),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              const _TimelineStep(
-                icon: Icons.manage_search_rounded,
-                label: 'Under Review',
-                description: 'Our team will verify your company information.',
-                isCompleted: false,
-                isActive: true,
-                index: 1,
+              child: const Icon(Icons.schedule_rounded,
+                  size: 48, color: AppColors.warmGold),
+            )
+                .animate()
+                .scale(duration: 600.ms, curve: Curves.elasticOut)
+                .fade(duration: 400.ms),
+            const SizedBox(height: AppSpacing.xxxl),
+            Text(
+              'Application Submitted!',
+              style: AppTypography.headingLg.copyWith(
+                color: AppColors.white,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              const _TimelineStep(
-                icon: Icons.verified_rounded,
-                label: 'Approved & Ready',
-                description:
-                    "You'll receive an email and can start using Platter.",
-                isCompleted: false,
-                index: 2,
+              textAlign: TextAlign.center,
+            ).animate().fade(delay: 300.ms, duration: 400.ms),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              "Your company account is pending review by our team. We'll notify you by email once it's approved.",
+              style: AppTypography.bodyLg.copyWith(
+                color: AppColors.white.withAlpha(155),
               ),
-              const SizedBox(height: AppSpacing.huge),
-              AppButton(
-                label: 'Back to Home',
-                onPressed: () async {
-                  await ref.read(authProvider.notifier).logout();
-                  if (context.mounted) context.go('/login');
-                },
-                variant: AppButtonVariant.outline,
-              ).animate().fade(delay: 900.ms, duration: 400.ms),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Approval typically takes 1–2 business days.',
-                style: AppTypography.caption,
-                textAlign: TextAlign.center,
-              ).animate().fade(delay: 1000.ms, duration: 400.ms),
-            ],
-          ),
+              textAlign: TextAlign.center,
+            ).animate().fade(delay: 450.ms, duration: 400.ms),
+            const SizedBox(height: AppSpacing.xxxl),
+            const _TimelineStep(
+              icon: Icons.check_circle_rounded,
+              label: 'Application Submitted',
+              description: 'Your company details have been received.',
+              isCompleted: true,
+              index: 0,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            const _TimelineStep(
+              icon: Icons.manage_search_rounded,
+              label: 'Under Review',
+              description: 'Our team will verify your company information.',
+              isCompleted: false,
+              isActive: true,
+              index: 1,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            const _TimelineStep(
+              icon: Icons.verified_rounded,
+              label: 'Approved & Ready',
+              description:
+                  "You'll receive an email and can start using Platter.",
+              isCompleted: false,
+              index: 2,
+            ),
+            const SizedBox(height: AppSpacing.huge),
+            AppButton(
+              label: 'Back to Home',
+              onPressed: () async {
+                await ref.read(authProvider.notifier).logout();
+                if (context.mounted) context.go('/login');
+              },
+              variant: AppButtonVariant.outline,
+            ).animate().fade(delay: 900.ms, duration: 400.ms),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Approval typically takes 1–2 business days.',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.white.withAlpha(120),
+              ),
+              textAlign: TextAlign.center,
+            ).animate().fade(delay: 1000.ms, duration: 400.ms),
+          ],
         ),
       ),
     );
@@ -124,17 +128,17 @@ class _TimelineStep extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             color: isCompleted
-                ? AppColors.oliveGreen
+                ? AppColors.sageGreen
                 : isActive
-                    ? AppColors.goldLight
-                    : AppColors.softBeige,
+                    ? AppColors.warmGold.withAlpha(22)
+                    : AppColors.white.withAlpha(12),
             shape: BoxShape.circle,
             border: Border.all(
               color: isCompleted
-                  ? AppColors.oliveGreen
+                  ? AppColors.sageGreen
                   : isActive
                       ? AppColors.warmGold
-                      : AppColors.lightBorder,
+                      : AppColors.white.withAlpha(28),
               width: 2,
             ),
           ),
@@ -145,7 +149,7 @@ class _TimelineStep extends StatelessWidget {
                 ? AppColors.white
                 : isActive
                     ? AppColors.warmGold
-                    : AppColors.mutedText,
+                    : AppColors.white.withAlpha(120),
           ),
         ),
         const SizedBox(width: AppSpacing.md),
@@ -157,14 +161,16 @@ class _TimelineStep extends StatelessWidget {
                 label,
                 style: AppTypography.titleSm.copyWith(
                   color: isCompleted || isActive
-                      ? AppColors.charcoal
-                      : AppColors.mutedText,
+                      ? AppColors.white
+                      : AppColors.white.withAlpha(120),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 description,
-                style: AppTypography.bodySm,
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColors.white.withAlpha(145),
+                ),
               ),
             ],
           ),

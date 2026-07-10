@@ -20,7 +20,7 @@ class AdminCateringScreen extends ConsumerWidget {
     final requestsAsync = ref.watch(adminCateringProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: requestsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -36,50 +36,55 @@ class AdminCateringScreen extends ConsumerWidget {
                 .where((request) => request.isPending || request.isQuoted)
                 .length;
             return requests.isEmpty
-            ? const EmptyStateWidget(
-                icon: Icons.event_outlined,
-                title: 'No catering requests',
-                message: 'Quote requests will appear here.',
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pagePadding,
-                  AppSpacing.xl,
-                  AppSpacing.pagePadding,
-                  AppSpacing.huge,
-                ),
-                children: [
-                  Text('Quoting desk',
-                      style:
-                          AppTypography.displayMedium.copyWith(fontSize: 34)),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '$pending quote${pending == 1 ? '' : 's'} open for operations review.',
-                    style: AppTypography.bodyMd
-                        .copyWith(color: AppColors.mutedText),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  _QuoteBuilder(onTap: () => _showQuoteBuilder(context, ref)),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  const SectionHeader(
-                    title: 'Event requests',
-                    subtitle:
-                        'Budget, guest count, dietary needs, and quote state.',
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ...requests.asMap().entries.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                          child: _AdminCateringCard(
-                            request: entry.value,
-                            index: entry.key,
-                            onQuote: () =>
-                                _showQuoteBuilder(context, ref, entry.value),
-                          ),
+                ? const EmptyStateWidget(
+                    icon: Icons.event_outlined,
+                    title: 'No catering requests',
+                    message: 'Quote requests will appear here.',
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pagePadding,
+                      AppSpacing.xl,
+                      AppSpacing.pagePadding,
+                      AppSpacing.huge,
+                    ),
+                    children: [
+                      Text('Quoting desk',
+                          style: AppTypography.displayMedium.copyWith(
+                            fontSize: 34,
+                            color: AppColors.white,
+                          )),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        '$pending quote${pending == 1 ? '' : 's'} open for operations review.',
+                        style: AppTypography.bodyMd.copyWith(
+                          color: AppColors.white.withAlpha(150),
                         ),
                       ),
-                ],
-              );
+                      const SizedBox(height: AppSpacing.xl),
+                      _QuoteBuilder(
+                          onTap: () => _showQuoteBuilder(context, ref)),
+                      const SizedBox(height: AppSpacing.sectionSpacing),
+                      const SectionHeader(
+                        title: 'Event requests',
+                        subtitle:
+                            'Budget, guest count, dietary needs, and quote state.',
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ...requests.asMap().entries.map(
+                            (entry) => Padding(
+                              padding:
+                                  const EdgeInsets.only(bottom: AppSpacing.lg),
+                              child: _AdminCateringCard(
+                                request: entry.value,
+                                index: entry.key,
+                                onQuote: () => _showQuoteBuilder(
+                                    context, ref, entry.value),
+                              ),
+                            ),
+                          ),
+                    ],
+                  );
           },
         ),
       ),
@@ -127,8 +132,8 @@ class AdminCateringScreen extends ConsumerWidget {
                   }
                   final amount = double.tryParse(amountCtrl.text.trim());
                   if (amount == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text('Enter a valid amount')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Enter a valid amount')));
                     return;
                   }
                   Navigator.pop(context);
@@ -232,9 +237,9 @@ class _AdminCateringCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -252,8 +257,9 @@ class _AdminCateringCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.terracottaLight,
+                  color: AppColors.terracotta.withAlpha(35),
                   borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.terracotta.withAlpha(70)),
                 ),
                 child: const Icon(Icons.event_available_rounded,
                     color: AppColors.terracotta),
@@ -263,11 +269,16 @@ class _AdminCateringCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(request.eventType, style: AppTypography.titleMd),
+                    Text(
+                      request.eventType,
+                      style: AppTypography.titleMd
+                          .copyWith(color: AppColors.white),
+                    ),
                     Text(
                       request.companyName ?? request.contactPerson,
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(145),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -297,7 +308,12 @@ class _AdminCateringCard extends StatelessWidget {
           ),
           if (request.dietaryRestrictions.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            Text('Dietary needs', style: AppTypography.caption),
+            Text(
+              'Dietary needs',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.white.withAlpha(145),
+              ),
+            ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
@@ -308,8 +324,10 @@ class _AdminCateringCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.oliveLight,
+                      color: AppColors.oliveGreen.withAlpha(35),
                       borderRadius: BorderRadius.circular(100),
+                      border:
+                          Border.all(color: AppColors.oliveGreen.withAlpha(65)),
                     ),
                     child: Text(
                       diet,
@@ -331,8 +349,8 @@ class _AdminCateringCard extends StatelessWidget {
                   request.quotedPrice == null
                       ? 'No quote sent yet'
                       : 'Quoted at \$${request.quotedPrice!.toStringAsFixed(0)}',
-                  style: AppTypography.titleSm
-                      .copyWith(color: AppColors.terracotta),
+                  style:
+                      AppTypography.titleSm.copyWith(color: AppColors.warmGold),
                 ),
               ),
               AppButton(

@@ -55,41 +55,62 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/logo.png',
-              height: 170,
-              fit: BoxFit.contain,
-            )
-                .animate()
-                .scale(
-                  begin: const Offset(0.8, 0.8),
-                  duration: 800.ms,
-                  curve: Curves.easeOutCubic,
-                )
-                .fade(duration: 600.ms),
-            const SizedBox(height: 16),
-            Text(
-              'Premium Corporate Catering & Meal Prep',
-              style: AppTypography.bodySm.copyWith(
-                color: AppColors.mutedText,
-                letterSpacing: 0,
-              ),
-            ).animate().fade(delay: 700.ms, duration: 400.ms),
-            const SizedBox(height: 80),
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.oliveGreen.withAlpha(150),
-              ),
-            ).animate().fade(delay: 1000.ms, duration: 400.ms),
-          ],
+      backgroundColor: AppColors.charcoal,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(.2, -.2),
+            radius: 1.1,
+            colors: [Color(0xFF39473B), AppColors.charcoal],
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.spa_outlined,
+                      color: AppColors.warmGold, size: 58)
+                  .animate()
+                  .scale(
+                    begin: const Offset(0.8, 0.8),
+                    duration: 800.ms,
+                    curve: Curves.easeOutCubic,
+                  )
+                  .fade(duration: 600.ms),
+              const SizedBox(height: 18),
+              Text(
+                'Platter',
+                style: AppTypography.displayMedium.copyWith(
+                  color: AppColors.white,
+                  fontSize: 46,
+                ),
+              ).animate().fade(delay: 200.ms),
+              Text(
+                'C A T E R I N G',
+                style: AppTypography.overline.copyWith(
+                  color: AppColors.warmGold,
+                  letterSpacing: 4,
+                ),
+              ).animate().fade(delay: 320.ms),
+              const SizedBox(height: 18),
+              Text(
+                'Fresh meals for remarkable teams',
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColors.white.withAlpha(170),
+                  letterSpacing: 0,
+                ),
+              ).animate().fade(delay: 700.ms, duration: 400.ms),
+              const SizedBox(height: 80),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.warmGold.withAlpha(180),
+                ),
+              ).animate().fade(delay: 1000.ms, duration: 400.ms),
+            ],
+          ),
         ),
       ),
     );

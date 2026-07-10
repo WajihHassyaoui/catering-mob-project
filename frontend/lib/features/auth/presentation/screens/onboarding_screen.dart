@@ -1,223 +1,198 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/constants/app_typography.dart';
-import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/common_widgets.dart';
 
-class OnboardingScreen extends StatefulWidget {
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
+import '../../../../shared/widgets/premium_components.dart';
+
+class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
-  @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
-}
-
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _controller = PageController();
-  int _page = 0;
-
-  static const _pages = [
-    _OnboardingPage(
-      imageUrl:
-          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900',
-      title: 'Premium catering for modern offices',
-      subtitle:
-          'Curated meals, chef-led catering, and office-ready delivery without operational noise.',
-      icon: Icons.restaurant_rounded,
-    ),
-    _OnboardingPage(
-      imageUrl:
-          'https://images.unsplash.com/photo-1555244162-803834f70033?w=900',
-      title: 'Group ordering without the spreadsheet',
-      subtitle:
-          'Managers set the order, employees choose their meals, and everything rolls into one clean invoice.',
-      icon: Icons.groups_rounded,
-    ),
-    _OnboardingPage(
-      imageUrl:
-          'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900',
-      title: 'Meal plans that feel considered',
-      subtitle:
-          'Recurring office lunches with dietary preferences, spending limits, and delivery schedules built in.',
-      icon: Icons.calendar_month_rounded,
-    ),
+  static const _features = [
+    (Icons.eco_outlined, 'Quality Ingredients'),
+    (Icons.local_shipping_outlined, 'On-time Delivery'),
+    (Icons.favorite_border_rounded, 'Healthy & Balanced'),
   ];
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isLast = _page == _pages.length - 1;
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.pagePadding),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => context.go('/login'),
-                  child: Text('Skip',
-                      style: AppTypography.labelLg
-                          .copyWith(color: AppColors.oliveGreen)),
-                ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _controller,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  itemCount: _pages.length,
-                  itemBuilder: (_, i) => _PageContent(page: _pages[i]),
-                ),
-              ),
-              SmoothPageIndicator(
-                controller: _controller,
-                count: _pages.length,
-                effect: const ExpandingDotsEffect(
-                  dotColor: AppColors.softBeige,
-                  activeDotColor: AppColors.oliveGreen,
-                  dotHeight: 7,
-                  dotWidth: 7,
-                  expansionFactor: 4,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              AppButton(
-                label: isLast ? 'Get started' : 'Continue',
-                icon: isLast
-                    ? Icons.arrow_forward_rounded
-                    : Icons.keyboard_arrow_right_rounded,
-                onPressed: () {
-                  if (isLast) {
-                    context.go('/login');
-                  } else {
-                    _controller.nextPage(
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.easeOutCubic,
-                    );
-                  }
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextButton(
-                onPressed: () => context.go('/login'),
-                child: Text(
-                  'Already have an account? Log in',
-                  style: AppTypography.labelLg
-                      .copyWith(color: AppColors.mutedText),
-                ),
-              ),
-            ],
+    return PremiumScaffold(
+      dark: true,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/platter_hero.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
           ),
-        ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, .5, 1],
+                colors: [
+                  Color(0x00111712),
+                  Color(0x33202722),
+                  Color(0xE6182019),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxHeight < 700;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 46,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: AppColors.warmGold.withAlpha(35),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: AppColors.warmGold.withAlpha(100),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.spa_outlined,
+                                color: AppColors.warmGold,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Platter',
+                                    style: AppTypography.headingMd.copyWith(
+                                      color: AppColors.white,
+                                      height: 1,
+                                    ),
+                                  ),
+                                  Text(
+                                    'C A T E R I N G',
+                                    style: AppTypography.overline.copyWith(
+                                      color: AppColors.warmGold,
+                                      fontSize: 9,
+                                      letterSpacing: 2.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            TextButton(
+                              onPressed: () => context.go('/login'),
+                              child: Text(
+                                'Sign in',
+                                style: AppTypography.labelLg.copyWith(
+                                  color: AppColors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ).animate().fade(duration: 450.ms),
+                        SizedBox(height: compact ? 190 : 285),
+                        Text(
+                          'Fresh meals\nfor teams',
+                          style: AppTypography.displayBold.copyWith(
+                            color: AppColors.white,
+                            fontSize: compact ? 42 : 48,
+                            height: .98,
+                          ),
+                        )
+                            .animate()
+                            .fade(delay: 180.ms, duration: 500.ms)
+                            .slideY(begin: .08, end: 0),
+                        const SizedBox(height: 14),
+                        Text(
+                          'Corporate catering that delivers thoughtful food, on time, every time.',
+                          style: AppTypography.bodyLg.copyWith(
+                            color: AppColors.white.withAlpha(205),
+                            height: 1.45,
+                          ),
+                        ).animate().fade(delay: 280.ms),
+                        const SizedBox(height: 22),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: _features.indexed.map((entry) {
+                              final (index, feature) = entry;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: _FeatureChip(
+                                  icon: feature.$1,
+                                  label: feature.$2,
+                                )
+                                    .animate()
+                                    .fade(
+                                      delay: Duration(
+                                          milliseconds: 320 + index * 80),
+                                    )
+                                    .slideX(begin: .08),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        PremiumButton(
+                          label: 'Start Order',
+                          icon: Icons.arrow_forward_rounded,
+                          onPressed: () => context.go('/login'),
+                        )
+                            .animate()
+                            .fade(delay: 480.ms)
+                            .slideY(begin: .08, end: 0),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _PageContent extends StatelessWidget {
-  final _OnboardingPage page;
+class _FeatureChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
 
-  const _PageContent({required this.page});
+  const _FeatureChip({required this.icon, required this.label});
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxHeight < 520;
-        final imageHeight = (constraints.maxHeight * (compact ? 0.42 : 0.48))
-            .clamp(150.0, 300.0)
-            .toDouble();
-
-        return SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmIvory,
-                    borderRadius: BorderRadius.circular(34),
-                    border: Border.all(color: AppColors.white.withAlpha(180)),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: AppColors.ambientShadow,
-                        blurRadius: 30,
-                        offset: Offset(0, 18),
-                      ),
-                    ],
-                  ),
-                  child: Stack(
-                    children: [
-                      PremiumImage(
-                        imageUrl: page.imageUrl,
-                        height: imageHeight,
-                        borderRadius: BorderRadius.circular(28),
-                        icon: page.icon,
-                      ),
-                      Positioned(
-                        left: 14,
-                        bottom: 14,
-                        child: Container(
-                          width: compact ? 46 : 54,
-                          height: compact ? 46 : 54,
-                          decoration: BoxDecoration(
-                            color: AppColors.white.withAlpha(230),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Icon(page.icon, color: AppColors.oliveGreen),
-                        ),
-                      ),
-                    ],
-                  ),
-                ).animate().fade(duration: 300.ms).slideY(begin: 0.05, end: 0),
-                SizedBox(height: compact ? AppSpacing.lg : AppSpacing.xxxl),
-                Text(
-                  page.title,
-                  style: AppTypography.displayMedium.copyWith(
-                    fontSize: compact ? 30 : 36,
-                    height: 1.1,
-                  ),
-                  textAlign: TextAlign.center,
-                ).animate().fade(delay: 120.ms, duration: 300.ms),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  page.subtitle,
-                  style:
-                      AppTypography.bodyLg.copyWith(color: AppColors.mutedText),
-                  textAlign: TextAlign.center,
-                ).animate().fade(delay: 200.ms, duration: 300.ms),
-              ],
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.white.withAlpha(24),
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(color: AppColors.white.withAlpha(45)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: AppColors.sageGreen),
+            const SizedBox(width: 7),
+            Text(
+              label,
+              style: AppTypography.labelSm.copyWith(color: AppColors.white),
             ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _OnboardingPage {
-  final String imageUrl;
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  const _OnboardingPage({
-    required this.imageUrl,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
+          ],
+        ),
+      );
 }

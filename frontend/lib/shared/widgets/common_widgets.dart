@@ -59,12 +59,12 @@ class DashboardStatCard extends StatelessWidget {
               vertical: AppSpacing.md,
             ),
             decoration: BoxDecoration(
-              gradient: AppColors.cardGradient,
+              color: AppColors.white.withAlpha(18),
               borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: AppColors.white.withAlpha(190)),
+              border: Border.all(color: AppColors.white.withAlpha(28)),
               boxShadow: const [
                 BoxShadow(
-                  color: AppColors.ambientShadow,
+                  color: AppColors.deepShadow,
                   blurRadius: 24,
                   offset: Offset(0, 14),
                 ),
@@ -80,9 +80,9 @@ class DashboardStatCard extends StatelessWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: color.withAlpha(24),
+                        color: color.withAlpha(35),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: color.withAlpha(32)),
+                        border: Border.all(color: color.withAlpha(70)),
                       ),
                       child: Icon(icon, color: color, size: 21),
                     ),
@@ -97,16 +97,17 @@ class DashboardStatCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                 Text(
                   value,
-                  style: AppTypography.headingMd
-                      .copyWith(color: AppColors.charcoal),
+                  style:
+                      AppTypography.headingMd.copyWith(color: AppColors.white),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   title,
-                  style:
-                      AppTypography.bodySm.copyWith(color: AppColors.mutedText),
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColors.white.withAlpha(145),
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -249,9 +250,9 @@ class InfoPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withAlpha(22),
+        color: color.withAlpha(35),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: color.withAlpha(36)),
+        border: Border.all(color: color.withAlpha(65)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -306,10 +307,11 @@ class SectionHeader extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: AppColors.oliveLight,
+                    color: AppColors.white.withAlpha(16),
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.white.withAlpha(24)),
                   ),
-                  child: Icon(icon, size: 18, color: AppColors.oliveGreen),
+                  child: Icon(icon, size: 18, color: AppColors.sageGreen),
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
@@ -319,7 +321,9 @@ class SectionHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTypography.titleLg,
+                      style: AppTypography.titleLg.copyWith(
+                        color: AppColors.white,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -328,7 +332,7 @@ class SectionHeader extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.mutedText,
+                          color: AppColors.white.withAlpha(145),
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -352,8 +356,7 @@ class SectionHeader extends StatelessWidget {
             ),
             child: Text(
               actionLabel!,
-              style:
-                  AppTypography.labelMd.copyWith(color: AppColors.oliveGreen),
+              style: AppTypography.labelMd.copyWith(color: AppColors.warmGold),
             ),
           ),
       ],
@@ -457,9 +460,9 @@ class PriceSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Column(
         children: [
@@ -477,7 +480,7 @@ class PriceSummary extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          const Divider(color: AppColors.lightBorder),
+          Divider(color: AppColors.white.withAlpha(24)),
           const SizedBox(height: AppSpacing.md),
           _row(
             'Total',
@@ -497,15 +500,17 @@ class PriceSummary extends StatelessWidget {
         Text(
           label,
           style: isBold
-              ? AppTypography.titleMd
-              : AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+              ? AppTypography.titleMd.copyWith(color: AppColors.white)
+              : AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(145),
+                ),
         ),
         Text(
           value,
           style: isBold
-              ? AppTypography.titleMd.copyWith(color: AppColors.terracotta)
+              ? AppTypography.titleMd.copyWith(color: AppColors.warmGold)
               : AppTypography.bodyMd.copyWith(
-                  color: valueColor ?? AppColors.charcoal,
+                  color: valueColor ?? AppColors.white,
                   fontWeight: FontWeight.w500,
                 ),
         ),
@@ -554,8 +559,8 @@ class TimelineWidget extends StatelessWidget {
 
   Widget _buildStep(TimelineStep step, bool isLast, int index) {
     final color = step.isCompleted || step.isActive
-        ? AppColors.oliveGreen
-        : AppColors.lightBorder;
+        ? AppColors.sageGreen
+        : AppColors.white.withAlpha(28);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,10 +573,10 @@ class TimelineWidget extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: step.isCompleted
-                    ? AppColors.oliveGreen
+                    ? AppColors.sageGreen
                     : step.isActive
-                        ? AppColors.oliveLight
-                        : AppColors.softBeige,
+                        ? AppColors.white.withAlpha(18)
+                        : AppColors.white.withAlpha(10),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: color,
@@ -584,8 +589,8 @@ class TimelineWidget extends StatelessWidget {
                 color: step.isCompleted
                     ? AppColors.white
                     : step.isActive
-                        ? AppColors.oliveGreen
-                        : AppColors.mutedText,
+                        ? AppColors.sageGreen
+                        : AppColors.white.withAlpha(110),
               ),
             ),
             if (!isLast)
@@ -594,8 +599,8 @@ class TimelineWidget extends StatelessWidget {
                 width: 2,
                 height: 40,
                 color: step.isCompleted
-                    ? AppColors.oliveGreen
-                    : AppColors.lightBorder,
+                    ? AppColors.sageGreen
+                    : AppColors.white.withAlpha(24),
               ),
           ],
         ),
@@ -616,21 +621,25 @@ class TimelineWidget extends StatelessWidget {
                       step.label,
                       style: AppTypography.titleSm.copyWith(
                         color: step.isActive || step.isCompleted
-                            ? AppColors.charcoal
-                            : AppColors.mutedText,
+                            ? AppColors.white
+                            : AppColors.white.withAlpha(120),
                       ),
                     ),
                     if (step.timestamp != null)
                       Text(
                         step.timestamp!,
-                        style: AppTypography.caption,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.white.withAlpha(120),
+                        ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(
                   step.description,
-                  style: AppTypography.bodySm,
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColors.white.withAlpha(145),
+                  ),
                 ),
               ],
             ),
@@ -670,8 +679,8 @@ class StepProgressIndicator extends StatelessWidget {
                   duration: const Duration(milliseconds: 300),
                   height: 2,
                   color: stepIndex < currentStep - 1
-                      ? AppColors.oliveGreen
-                      : AppColors.lightBorder,
+                      ? AppColors.sageGreen
+                      : AppColors.white.withAlpha(24),
                 ),
               );
             }
@@ -685,14 +694,14 @@ class StepProgressIndicator extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isCompleted
-                    ? AppColors.oliveGreen
+                    ? AppColors.sageGreen
                     : isActive
-                        ? AppColors.oliveGreen
-                        : AppColors.white,
+                        ? AppColors.terracotta
+                        : AppColors.white.withAlpha(12),
                 border: Border.all(
                   color: isCompleted || isActive
-                      ? AppColors.oliveGreen
-                      : AppColors.lightBorder,
+                      ? AppColors.sageGreen
+                      : AppColors.white.withAlpha(28),
                   width: 2,
                 ),
               ),
@@ -703,8 +712,9 @@ class StepProgressIndicator extends StatelessWidget {
                     : Text(
                         '${stepIndex + 1}',
                         style: AppTypography.labelSm.copyWith(
-                          color:
-                              isActive ? AppColors.white : AppColors.mutedText,
+                          color: isActive
+                              ? AppColors.white
+                              : AppColors.white.withAlpha(120),
                         ),
                       ),
               ),
@@ -721,8 +731,8 @@ class StepProgressIndicator extends StatelessWidget {
                     e.value,
                     style: AppTypography.caption.copyWith(
                       color: e.key < currentStep
-                          ? AppColors.oliveGreen
-                          : AppColors.mutedText,
+                          ? AppColors.sageGreen
+                          : AppColors.white.withAlpha(120),
                     ),
                   ))
               .toList(),
@@ -774,8 +784,11 @@ class SuccessDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      backgroundColor: AppColors.charcoal,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.modal)),
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+        side: BorderSide(color: AppColors.white.withAlpha(28)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
@@ -788,13 +801,16 @@ class SuccessDialog extends StatelessWidget {
                 ),
             const SizedBox(height: AppSpacing.lg),
             Text(title,
-                    style: AppTypography.headingMd, textAlign: TextAlign.center)
+                    style: AppTypography.headingMd
+                        .copyWith(color: AppColors.white),
+                    textAlign: TextAlign.center)
                 .animate()
                 .fade(delay: 200.ms, duration: 300.ms),
             const SizedBox(height: AppSpacing.sm),
             Text(message,
-                    style: AppTypography.bodyMd
-                        .copyWith(color: AppColors.mutedText),
+                    style: AppTypography.bodyMd.copyWith(
+                      color: AppColors.white.withAlpha(150),
+                    ),
                     textAlign: TextAlign.center)
                 .animate()
                 .fade(delay: 300.ms, duration: 300.ms),
@@ -855,19 +871,25 @@ class ConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      backgroundColor: AppColors.charcoal,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.modal)),
+        borderRadius: BorderRadius.circular(AppRadius.modal),
+        side: BorderSide(color: AppColors.white.withAlpha(28)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: AppTypography.headingMd),
+            Text(title,
+                style:
+                    AppTypography.headingMd.copyWith(color: AppColors.white)),
             const SizedBox(height: AppSpacing.sm),
             Text(message,
-                style:
-                    AppTypography.bodyMd.copyWith(color: AppColors.mutedText)),
+                style: AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(150),
+                )),
             const SizedBox(height: AppSpacing.xxl),
             Row(
               children: [
@@ -932,7 +954,7 @@ class AppBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.bottomSheet),
         ),
@@ -946,7 +968,7 @@ class AppBottomSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.lightBorder,
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -957,19 +979,22 @@ class AppBottomSheet extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(title!, style: AppTypography.titleLg),
+                  Text(title!,
+                      style: AppTypography.titleLg
+                          .copyWith(color: AppColors.white)),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded),
                     iconSize: 22,
-                    color: AppColors.mutedText,
+                    color: AppColors.white,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
                 ],
               ),
             ),
-            const Divider(height: AppSpacing.lg, color: AppColors.lightBorder),
+            Divider(
+                height: AppSpacing.lg, color: AppColors.white.withAlpha(24)),
           ] else
             const SizedBox(height: AppSpacing.md),
           Flexible(
@@ -1011,8 +1036,10 @@ class NotificationCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          color: isRead ? AppColors.white : AppColors.oliveLight,
-          border: Border.all(color: AppColors.lightBorder),
+          color: isRead
+              ? AppColors.white.withAlpha(16)
+              : AppColors.oliveGreen.withAlpha(24),
+          border: Border.all(color: AppColors.white.withAlpha(26)),
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Row(
@@ -1035,7 +1062,11 @@ class NotificationCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(title, style: AppTypography.titleSm),
+                        child: Text(
+                          title,
+                          style: AppTypography.titleSm
+                              .copyWith(color: AppColors.white),
+                        ),
                       ),
                       if (!isRead)
                         Container(
@@ -1050,7 +1081,9 @@ class NotificationCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(body,
-                      style: AppTypography.bodySm,
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(145),
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),

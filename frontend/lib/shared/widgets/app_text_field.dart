@@ -24,6 +24,7 @@ class AppTextField extends StatefulWidget {
   final bool autofocus;
   final String? initialValue;
   final FocusNode? focusNode;
+  final bool dark;
 
   const AppTextField({
     super.key,
@@ -46,6 +47,7 @@ class AppTextField extends StatefulWidget {
     this.autofocus = false,
     this.initialValue,
     this.focusNode,
+    this.dark = true,
   });
 
   @override
@@ -100,7 +102,7 @@ class _AppTextFieldState extends State<AppTextField> {
         boxShadow: _focusNode.hasFocus
             ? [
                 BoxShadow(
-                  color: AppColors.oliveGreen.withAlpha(28),
+                  color: AppColors.warmGold.withAlpha(34),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -129,13 +131,16 @@ class _AppTextFieldState extends State<AppTextField> {
         onTap: widget.onTap,
         autofocus: widget.autofocus,
         focusNode: _focusNode,
-        style: AppTypography.bodyMd.copyWith(color: AppColors.charcoal),
-        cursorColor: AppColors.oliveGreen,
+        style: AppTypography.bodyMd.copyWith(
+          color: widget.dark ? AppColors.white : AppColors.charcoal,
+        ),
+        cursorColor: widget.dark ? AppColors.warmGold : AppColors.oliveGreen,
         decoration: _decoration(
           label: widget.label,
           hint: widget.hint,
           prefixIcon: widget.prefixIcon,
           suffixIcon: _suffixIcon,
+          dark: widget.dark,
         ),
       ),
     );
@@ -147,7 +152,8 @@ class _AppTextFieldState extends State<AppTextField> {
       icon: Icon(
         _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
         size: 20,
-        color: AppColors.mutedText,
+        color:
+            widget.dark ? AppColors.white.withAlpha(150) : AppColors.mutedText,
       ),
       onPressed: () => setState(() => _obscured = !_obscured),
     );
@@ -201,6 +207,7 @@ class AppDropdown<T> extends StatelessWidget {
   final String? Function(T?)? validator;
   final IconData? prefixIcon;
   final String? hint;
+  final bool dark;
 
   const AppDropdown({
     super.key,
@@ -211,6 +218,7 @@ class AppDropdown<T> extends StatelessWidget {
     this.validator,
     this.prefixIcon,
     this.hint,
+    this.dark = true,
   });
 
   @override
@@ -231,17 +239,20 @@ class AppDropdown<T> extends StatelessWidget {
         items: items,
         onChanged: onChanged,
         validator: validator,
-        style: AppTypography.bodyMd.copyWith(color: AppColors.charcoal),
+        style: AppTypography.bodyMd.copyWith(
+          color: dark ? AppColors.white : AppColors.charcoal,
+        ),
         icon: const Icon(
           Icons.keyboard_arrow_down_rounded,
-          color: AppColors.mutedText,
+          color: AppColors.sageGreen,
         ),
         decoration: _decoration(
           label: label,
           hint: hint,
           prefixIcon: prefixIcon,
+          dark: dark,
         ),
-        dropdownColor: AppColors.warmIvory,
+        dropdownColor: dark ? AppColors.charcoal : AppColors.warmIvory,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
     );
@@ -253,32 +264,46 @@ InputDecoration _decoration({
   String? hint,
   IconData? prefixIcon,
   Widget? suffixIcon,
+  bool dark = true,
 }) {
   return InputDecoration(
     labelText: label,
     hintText: hint,
     counterText: '',
     filled: true,
-    fillColor: AppColors.warmIvory,
+    fillColor: dark ? AppColors.white.withAlpha(15) : AppColors.warmIvory,
     contentPadding: const EdgeInsets.symmetric(
       horizontal: AppSpacing.lg,
       vertical: AppSpacing.lg,
     ),
     prefixIcon: prefixIcon != null
-        ? Icon(prefixIcon, size: 20, color: AppColors.mutedText)
+        ? Icon(
+            prefixIcon,
+            size: 20,
+            color: dark ? AppColors.white.withAlpha(150) : AppColors.mutedText,
+          )
         : null,
     suffixIcon: suffixIcon,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: const BorderSide(color: AppColors.softBorder, width: 1.2),
+      borderSide: BorderSide(
+        color: dark ? AppColors.white.withAlpha(28) : AppColors.softBorder,
+        width: 1.2,
+      ),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: const BorderSide(color: AppColors.softBorder, width: 1.2),
+      borderSide: BorderSide(
+        color: dark ? AppColors.white.withAlpha(28) : AppColors.softBorder,
+        width: 1.2,
+      ),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.input),
-      borderSide: const BorderSide(color: AppColors.oliveGreen, width: 1.6),
+      borderSide: BorderSide(
+        color: dark ? AppColors.warmGold : AppColors.oliveGreen,
+        width: 1.6,
+      ),
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.input),
@@ -288,11 +313,17 @@ InputDecoration _decoration({
       borderRadius: BorderRadius.circular(AppRadius.input),
       borderSide: const BorderSide(color: AppColors.errorRed, width: 1.6),
     ),
-    labelStyle: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
-    hintStyle: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+    labelStyle: AppTypography.bodyMd.copyWith(
+      color: dark ? AppColors.white.withAlpha(140) : AppColors.mutedText,
+    ),
+    hintStyle: AppTypography.bodyMd.copyWith(
+      color: dark ? AppColors.white.withAlpha(95) : AppColors.mutedText,
+    ),
     errorStyle: AppTypography.bodySm.copyWith(color: AppColors.errorRed),
-    prefixIconColor: AppColors.mutedText,
-    suffixIconColor: AppColors.mutedText,
+    prefixIconColor:
+        dark ? AppColors.white.withAlpha(150) : AppColors.mutedText,
+    suffixIconColor:
+        dark ? AppColors.white.withAlpha(150) : AppColors.mutedText,
   );
 }
 
@@ -318,5 +349,6 @@ class PremiumTextField extends AppTextField {
     super.autofocus = false,
     super.initialValue,
     super.focusNode,
+    super.dark = true,
   });
 }

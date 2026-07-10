@@ -8,6 +8,7 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../../../shared/widgets/premium_auth_components.dart';
 import '../providers/auth_provider.dart';
 
 class ClientRegisterScreen extends ConsumerStatefulWidget {
@@ -56,15 +57,8 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        title: const Text('Create Account'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.pop(),
-        ),
-      ),
+    return PremiumAuthScaffold(
+      dark: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.pagePadding),
         child: Form(
@@ -72,13 +66,38 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Personal Details', style: AppTypography.headingMd)
-                  .animate()
-                  .fade(duration: 300.ms),
+              Row(
+                children: [
+                  IconButton.filled(
+                    onPressed: () => context.pop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.white.withAlpha(16),
+                      foregroundColor: AppColors.white,
+                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Create Account',
+                      style: AppTypography.headingMd.copyWith(
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ).animate().fade(duration: 240.ms),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'Personal Details',
+                style: AppTypography.headingMd.copyWith(
+                  color: AppColors.white,
+                ),
+              ).animate().fade(duration: 300.ms),
               const SizedBox(height: 4),
               Text('Tell us a bit about yourself.',
                       style: AppTypography.bodyMd
-                          .copyWith(color: AppColors.mutedText))
+                          .copyWith(color: AppColors.white.withAlpha(155)))
                   .animate()
                   .fade(delay: 100.ms, duration: 300.ms),
               const SizedBox(height: AppSpacing.xxl),
@@ -130,7 +149,8 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
                     controller: _confirmCtrl,
                     obscureText: true,
                     prefixIcon: Icons.lock_outline_rounded,
-                    validator: AppValidators.confirmPassword(() => _passCtrl.text),
+                    validator:
+                        AppValidators.confirmPassword(() => _passCtrl.text),
                     textInputAction: TextInputAction.done,
                   ),
                   4),
@@ -138,9 +158,9 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.cardPadding),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: AppColors.white.withAlpha(18),
                   borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(color: AppColors.lightBorder),
+                  border: Border.all(color: AppColors.white.withAlpha(28)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,10 +171,18 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Join a Company',
-                                style: AppTypography.titleSm),
-                            Text('Have an invite code?',
-                                style: AppTypography.bodySm),
+                            Text(
+                              'Join a Company',
+                              style: AppTypography.titleSm.copyWith(
+                                color: AppColors.white,
+                              ),
+                            ),
+                            Text(
+                              'Have an invite code?',
+                              style: AppTypography.bodySm.copyWith(
+                                color: AppColors.white.withAlpha(140),
+                              ),
+                            ),
                           ],
                         ),
                         Switch(
@@ -193,7 +221,9 @@ class _ClientRegisterScreenState extends ConsumerState<ClientRegisterScreen> {
               Center(
                 child: Text(
                   'By signing up you agree to our Terms & Privacy Policy.',
-                  style: AppTypography.caption,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.white.withAlpha(115),
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),

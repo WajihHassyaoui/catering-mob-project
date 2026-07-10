@@ -222,7 +222,7 @@ Future<void> placeCartOrder(
 
     ref.read(cartProvider.notifier).clear();
     ref.invalidate(myOrdersProvider);
-    ref.read(clientNavIndexProvider.notifier).state = 3;
+    ref.read(clientNavIndexProvider.notifier).state = 1;
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
@@ -234,7 +234,7 @@ Future<void> placeCartOrder(
             label: 'VIEW',
             textColor: Colors.white,
             onPressed: () =>
-                ref.read(clientNavIndexProvider.notifier).state = 3,
+                ref.read(clientNavIndexProvider.notifier).state = 1,
           ),
         ),
       );

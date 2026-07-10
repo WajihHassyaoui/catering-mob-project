@@ -24,23 +24,23 @@ class AppTypography {
       );
 
   // Display
-  static TextStyle get _display1 => GoogleFonts.outfit(
+  static TextStyle get _display1 => GoogleFonts.playfairDisplay(
         fontSize: 48,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: AppColors.charcoal,
         height: 1.1,
         letterSpacing: 0,
       );
 
-  static TextStyle get _display2 => GoogleFonts.outfit(
+  static TextStyle get _display2 => GoogleFonts.playfairDisplay(
         fontSize: 40,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: AppColors.charcoal,
         height: 1.15,
         letterSpacing: 0,
       );
 
-  static TextStyle get _display3 => GoogleFonts.outfit(
+  static TextStyle get _display3 => GoogleFonts.playfairDisplay(
         fontSize: 32,
         fontWeight: FontWeight.w700,
         color: AppColors.charcoal,
@@ -49,7 +49,7 @@ class AppTypography {
       );
 
   // Headline
-  static TextStyle get _headline1 => GoogleFonts.outfit(
+  static TextStyle get _headline1 => GoogleFonts.playfairDisplay(
         fontSize: 28,
         fontWeight: FontWeight.w700,
         color: AppColors.charcoal,
@@ -57,7 +57,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get _headline2 => GoogleFonts.outfit(
+  static TextStyle get _headline2 => GoogleFonts.playfairDisplay(
         fontSize: 24,
         fontWeight: FontWeight.w700,
         color: AppColors.charcoal,
@@ -65,7 +65,7 @@ class AppTypography {
         letterSpacing: 0,
       );
 
-  static TextStyle get _headline3 => GoogleFonts.outfit(
+  static TextStyle get _headline3 => GoogleFonts.playfairDisplay(
         fontSize: 20,
         fontWeight: FontWeight.w700,
         color: AppColors.charcoal,

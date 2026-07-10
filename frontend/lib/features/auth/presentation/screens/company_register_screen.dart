@@ -8,6 +8,7 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../../../shared/widgets/premium_auth_components.dart';
 import '../providers/auth_provider.dart';
 
 class CompanyRegisterScreen extends ConsumerStatefulWidget {
@@ -84,15 +85,8 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        title: const Text('Register Company'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.pop(),
-        ),
-      ),
+    return PremiumAuthScaffold(
+      dark: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.pagePadding),
         child: Form(
@@ -100,6 +94,28 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  IconButton.filled(
+                    onPressed: () => context.pop(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.white.withAlpha(16),
+                      foregroundColor: AppColors.white,
+                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Register Company',
+                      style: AppTypography.headingMd.copyWith(
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ).animate().fade(duration: 240.ms),
+              const SizedBox(height: AppSpacing.xl),
               _sectionHeader('Company Information', Icons.business_outlined, 0),
               const SizedBox(height: AppSpacing.lg),
               _field(
@@ -204,14 +220,15 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
                     obscureText: true,
                     prefixIcon: Icons.lock_outline_rounded,
                     textInputAction: TextInputAction.done,
-                    validator: AppValidators.confirmPassword(() => _passCtrl.text),
+                    validator:
+                        AppValidators.confirmPassword(() => _passCtrl.text),
                   ),
                   10),
               const SizedBox(height: AppSpacing.xl),
               Container(
                 padding: const EdgeInsets.all(AppSpacing.cardPadding),
                 decoration: BoxDecoration(
-                  color: AppColors.goldLight,
+                  color: AppColors.warmGold.withAlpha(22),
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(color: AppColors.warmGold.withAlpha(80)),
                 ),
@@ -230,7 +247,9 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'Company accounts require admin approval before you can place orders. This typically takes 1–2 business days.',
-                            style: AppTypography.bodySm,
+                            style: AppTypography.bodySm.copyWith(
+                              color: AppColors.white.withAlpha(150),
+                            ),
                           ),
                         ],
                       ),
@@ -271,13 +290,17 @@ class _CompanyRegisterScreenState extends ConsumerState<CompanyRegisterScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.oliveLight,
+            color: AppColors.white.withAlpha(16),
             borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(color: AppColors.white.withAlpha(24)),
           ),
-          child: Icon(icon, size: 18, color: AppColors.oliveGreen),
+          child: Icon(icon, size: 18, color: AppColors.sageGreen),
         ),
         const SizedBox(width: AppSpacing.md),
-        Text(title, style: AppTypography.titleLg),
+        Text(
+          title,
+          style: AppTypography.titleLg.copyWith(color: AppColors.white),
+        ),
       ],
     )
         .animate()

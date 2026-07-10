@@ -2,844 +2,602 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/constants/app_typography.dart';
 import '../../../../../features/auth/presentation/providers/auth_provider.dart';
-import '../../../../../shared/widgets/app_button.dart';
-import '../../../../../shared/widgets/common_widgets.dart';
-import '../../../../../shared/widgets/meal_card.dart';
-import '../../../../../shared/widgets/status_badge.dart';
+import '../../../../../shared/models/meal_model.dart';
+import '../../../../../shared/models/order_model.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../providers/client_providers.dart';
 
-class ClientHomeScreen extends ConsumerWidget {
+class ClientHomeScreen extends ConsumerStatefulWidget {
   const ClientHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
-    if (user == null) {
-      return const Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
+  ConsumerState<ClientHomeScreen> createState() => _ClientHomeScreenState();
+}
 
-    final featuredMeals = ref.watch(featuredMealsProvider).valueOrNull ?? const [];
-    final activeOrders = (ref.watch(myOrdersProvider).valueOrNull ?? const [])
-        .where((o) => o.isActive)
-        .toList();
+class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
+  String selectedCategory = 'All';
+
+  @override
+  Widget build(BuildContext context) {
+    final user = ref.watch(authProvider).user;
+    final meals = ref.watch(featuredMealsProvider).valueOrNull ?? const [];
     final groupOrders =
         (ref.watch(myGroupOrdersProvider).valueOrNull ?? const [])
-            .where((g) => g.isOpen)
+            .where((order) => order.isOpen)
             .toList();
-    final mealPreps = ref.watch(myMealPrepProvider).valueOrNull ?? const [];
-    final mealPrepPlan = mealPreps.isEmpty ? null : mealPreps.first;
-    final notifications =
-        (ref.watch(notificationsProvider).valueOrNull ?? const [])
-            .where((n) => !n.isRead)
-            .toList();
+    final unread = (ref.watch(notificationsProvider).valueOrNull ?? const [])
+        .where((notification) => !notification.isRead)
+        .length;
+    final spotlight = meals.isEmpty ? null : meals.first;
+    final group = groupOrders.isEmpty ? null : groupOrders.first;
 
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+    return PremiumScaffold(
+      dark: true,
       body: RefreshIndicator(
+        color: AppColors.terracotta,
         onRefresh: () async {
           ref.invalidate(featuredMealsProvider);
-          ref.invalidate(myOrdersProvider);
           ref.invalidate(myGroupOrdersProvider);
-          ref.invalidate(myMealPrepProvider);
           ref.invalidate(notificationsProvider);
         },
         child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: _HeroHeader(
-              firstName: user.firstName,
-              companyName: 'Corporate catering & meal prep',
-              notificationCount: notifications.length,
-              imageUrl: featuredMeals.isNotEmpty ? featuredMeals.first.imageUrl : null,
-              onNotifications: () =>
-                  _toast(context, 'Notifications are coming soon.'),
-              onProfile: () =>
-                  ref.read(clientNavIndexProvider.notifier).state = 4,
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pagePadding,
-                AppSpacing.xl,
-                AppSpacing.pagePadding,
-                AppSpacing.huge,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _SearchSurface(
-                      onTap: () =>
-                          ref.read(clientNavIndexProvider.notifier).state = 1),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  _QuickActions(ref: ref),
-                  if (groupOrders.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sectionSpacing),
-                    _GroupOrderSpotlight(
-                      groupOrder: groupOrders.first,
-                      onTap: () =>
-                          ref.read(clientNavIndexProvider.notifier).state = 2,
-                    ),
-                  ],
-                  if (mealPrepPlan != null) ...[
-                    const SizedBox(height: AppSpacing.sectionSpacing),
-                    _MealPrepCard(plan: mealPrepPlan),
-                  ],
-                  if (activeOrders.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sectionSpacing),
-                    SectionHeader(
-                      title: 'Today in motion',
-                      subtitle: 'Track current deliveries and kitchen status.',
-                      actionLabel: 'View orders',
-                      onAction: () =>
-                          ref.read(clientNavIndexProvider.notifier).state = 3,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    ...activeOrders.take(2).map(
-                          (order) => Padding(
-                            padding:
-                                const EdgeInsets.only(bottom: AppSpacing.md),
-                            child: _ActiveOrderCard(order: order),
-                          ),
-                        ),
-                  ],
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  SectionHeader(
-                    title: 'Chef recommendations',
-                    subtitle: 'Fresh picks that travel well for office lunch.',
-                    actionLabel: 'See menu',
-                    onAction: () =>
-                        ref.read(clientNavIndexProvider.notifier).state = 1,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                  child: _Header(
+                    firstName: user?.firstName ?? 'Alex',
+                    initials: user?.initials ?? 'A',
+                    unread: unread,
+                    onProfile: () =>
+                        ref.read(clientNavIndexProvider.notifier).state = 4,
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
+              sliver: SliverList.list(
+                children: [
+                  _GroupBudgetRow(
+                    code: group?.joinCode ?? 'PLAT1234',
+                    budget: group?.budgetPerPerson ?? 18,
+                    participantCount: group?.participantCount ?? 5,
+                    onTap: () =>
+                        ref.read(clientNavIndexProvider.notifier).state = 1,
+                  ).animate().fade(duration: 350.ms).slideY(begin: .05),
+                  const SizedBox(height: 26),
+                  _SectionTitle(
+                    title: 'Today Special',
+                    action: 'See all',
+                    onTap: () =>
+                        ref.read(clientNavIndexProvider.notifier).state = 2,
+                  ),
+                  const SizedBox(height: 12),
+                  _SpecialCard(
+                    meal: spotlight,
+                    onTap: spotlight == null
+                        ? null
+                        : () => context.push('/client/meals/${spotlight.id}'),
+                  ).animate().fade(delay: 80.ms).slideY(begin: .04),
+                  const SizedBox(height: 18),
                   SizedBox(
-                    height: 204,
+                    height: 42,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: featuredMeals.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(width: AppSpacing.md),
-                      itemBuilder: (_, i) => MealCard(
-                        meal: featuredMeals[i],
-                        compact: true,
-                        onTap: () => context
-                            .push('/client/meals/${featuredMeals[i].id}'),
-                      ).animate().fade(
-                            delay: Duration(milliseconds: i * 70),
-                            duration: 260.ms,
-                          ),
+                      itemCount: const [
+                        'All',
+                        'Popular',
+                        'Healthy',
+                        'Veg',
+                        'Vegan'
+                      ].length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, index) {
+                        final category = const [
+                          'All',
+                          'Popular',
+                          'Healthy',
+                          'Veg',
+                          'Vegan'
+                        ][index];
+                        return PremiumCategoryChip(
+                          label: category,
+                          selected: category == selectedCategory,
+                          onTap: () =>
+                              setState(() => selectedCategory = category),
+                        );
+                      },
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  const SectionHeader(
-                    title: 'Browse the pantry',
-                    subtitle:
-                        'Filter by lunch style, snacks, desserts, or drinks.',
+                  const SizedBox(height: 18),
+                  _SectionTitle(
+                    title: 'Made for your team',
+                    action: 'Menu',
+                    onTap: () =>
+                        ref.read(clientNavIndexProvider.notifier).state = 2,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  _CategoryGrid(
-                      onTap: () =>
-                          ref.read(clientNavIndexProvider.notifier).state = 1),
+                  const SizedBox(height: 12),
+                  if (meals.isEmpty)
+                    const _EmptyMenu()
+                  else
+                    SizedBox(
+                      height: 276,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: meals.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 14),
+                        itemBuilder: (_, index) => PremiumFoodCard(
+                          meal: meals[index],
+                          onTap: () =>
+                              context.push('/client/meals/${meals[index].id}'),
+                          onAdd: () => _addMeal(meals[index]),
+                        )
+                            .animate()
+                            .fade(delay: Duration(milliseconds: index * 70))
+                            .slideX(begin: .05),
+                      ),
+                    ),
+                  const SizedBox(height: 20),
+                  const _DeliveryStrip(),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
   }
 
-  static void _toast(BuildContext context, String message) {
+  void _addMeal(MealModel meal) {
+    ref.read(cartProvider.notifier).addItem(
+          CartItem(
+            mealId: meal.id,
+            mealName: meal.name,
+            mealImageUrl: meal.imageUrl,
+            unitPrice: meal.price,
+          ),
+        );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(content: Text('${meal.name} added to your order')),
     );
   }
 }
 
-class _HeroHeader extends StatelessWidget {
+class _Header extends StatelessWidget {
   final String firstName;
-  final String companyName;
-  final int notificationCount;
-  final String? imageUrl;
-  final VoidCallback onNotifications;
+  final String initials;
+  final int unread;
   final VoidCallback onProfile;
 
-  const _HeroHeader({
+  const _Header({
     required this.firstName,
-    required this.companyName,
-    required this.notificationCount,
-    required this.imageUrl,
-    required this.onNotifications,
+    required this.initials,
+    required this.unread,
     required this.onProfile,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pagePadding,
-        MediaQuery.of(context).padding.top + AppSpacing.lg,
-        AppSpacing.pagePadding,
-        AppSpacing.xxl,
-      ),
-      decoration: const BoxDecoration(gradient: AppColors.heroGradient),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.white.withAlpha(34),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: AppColors.white.withAlpha(46)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Good morning, $firstName',
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColors.white.withAlpha(165),
+                  ),
                 ),
-                child: const Icon(Icons.restaurant_rounded,
-                    color: AppColors.white, size: 23),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Platter Catering',
-                      style: AppTypography.titleMd
-                          .copyWith(color: AppColors.white),
-                    ),
-                    Text(
-                      companyName,
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.white.withAlpha(190)),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  'Fuel your team',
+                  style: AppTypography.headingMd.copyWith(
+                    color: AppColors.white,
+                    fontSize: 25,
+                  ),
                 ),
-              ),
-              _HeaderIconButton(
-                icon: Icons.notifications_outlined,
-                badge: notificationCount,
-                onTap: onNotifications,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _HeaderIconButton(
-                icon: Icons.person_outline_rounded,
-                onTap: onProfile,
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Good ${_greeting()}, $firstName',
-                      style: AppTypography.displayMedium.copyWith(
-                        color: AppColors.white,
-                        fontSize: 34,
-                        height: 1.05,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'Curated meals, group lunches, and office-ready catering in one calm workspace.',
-                      style: AppTypography.bodyMd.copyWith(
-                        color: AppColors.white.withAlpha(205),
-                      ),
-                    ),
-                  ],
-                ),
+          _HeaderAction(
+            icon: Icons.notifications_none_rounded,
+            badge: unread,
+            onTap: () {},
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: onProfile,
+            child: Container(
+              width: 43,
+              height: 43,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.terracotta,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.warmGold.withAlpha(100)),
               ),
-              const SizedBox(width: AppSpacing.md),
-              SizedBox(
-                width: 112,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    PremiumImage(
-                      imageUrl: imageUrl,
-                      height: 118,
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                    Positioned(
-                      right: -8,
-                      bottom: -10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(100),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: AppColors.deepShadow,
-                              blurRadius: 18,
-                              offset: Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          '12:30',
-                          style: AppTypography.labelMd
-                              .copyWith(color: AppColors.oliveGreen),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              child: Text(
+                initials,
+                style: AppTypography.labelLg.copyWith(color: AppColors.white),
               ),
-            ],
+            ),
           ),
         ],
-      ),
-    ).animate().fade(duration: 320.ms).slideY(begin: -0.04, end: 0);
-  }
-
-  static String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'morning';
-    if (hour < 17) return 'afternoon';
-    return 'evening';
-  }
+      );
 }
 
-class _HeaderIconButton extends StatelessWidget {
+class _HeaderAction extends StatelessWidget {
   final IconData icon;
   final int badge;
   final VoidCallback onTap;
 
-  const _HeaderIconButton({
+  const _HeaderAction({
     required this.icon,
-    this.badge = 0,
+    required this.badge,
     required this.onTap,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
+  Widget build(BuildContext context) => Stack(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.white.withAlpha(30),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.white.withAlpha(44)),
+          IconButton.filled(
+            onPressed: onTap,
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.white.withAlpha(16),
+              foregroundColor: AppColors.white,
             ),
-            child: Icon(icon, size: 21, color: AppColors.white),
+            icon: Icon(icon),
           ),
           if (badge > 0)
             Positioned(
-              right: -2,
-              top: -2,
+              right: 5,
+              top: 5,
               child: Container(
-                width: 18,
-                height: 18,
+                width: 8,
+                height: 8,
                 decoration: const BoxDecoration(
-                  color: AppColors.warmGold,
+                  color: AppColors.terracotta,
                   shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    '$badge',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.charcoal,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                 ),
               ),
             ),
         ],
-      ),
-    );
-  }
+      );
 }
 
-class _SearchSurface extends StatelessWidget {
+class _GroupBudgetRow extends StatelessWidget {
+  final String code;
+  final double budget;
+  final int participantCount;
   final VoidCallback onTap;
 
-  const _SearchSurface({required this.onTap});
+  const _GroupBudgetRow({
+    required this.code,
+    required this.budget,
+    required this.participantCount,
+    required this.onTap,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.warmIvory,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.ambientShadow,
-              blurRadius: 22,
-              offset: Offset(0, 12),
+  Widget build(BuildContext context) => SizedBox(
+        height: 148,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 7,
+              child: PremiumGlassCard(
+                dark: true,
+                onTap: onTap,
+                padding: const EdgeInsets.all(17),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'GROUP LUNCH',
+                          style: AppTypography.overline.copyWith(
+                            color: AppColors.sageGreen,
+                            letterSpacing: 1.4,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.arrow_outward_rounded,
+                          color: AppColors.sageGreen,
+                          size: 17,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      code,
+                      style: AppTypography.headingMd.copyWith(
+                        color: AppColors.white,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        ...List.generate(
+                          participantCount.clamp(1, 4),
+                          (index) => Align(
+                            widthFactor: .75,
+                            child: CircleAvatar(
+                              radius: 13,
+                              backgroundColor: [
+                                AppColors.terracotta,
+                                AppColors.sageGreen,
+                                AppColors.warmGold,
+                                AppColors.softBeige
+                              ][index],
+                              child: Text(
+                                '${index + 1}',
+                                style: AppTypography.labelSm.copyWith(
+                                  color: AppColors.charcoal,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Join your team',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.white.withAlpha(155),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 3,
+              child: PremiumGlassCard(
+                dark: true,
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: AppColors.warmGold,
+                      size: 22,
+                    ),
+                    const SizedBox(height: 7),
+                    FittedBox(
+                      child: Text(
+                        '\$${budget.toStringAsFixed(0)}',
+                        style: AppTypography.headingMd.copyWith(
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      'per person',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.labelSm.copyWith(
+                        color: AppColors.white.withAlpha(150),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
+      );
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  final String action;
+  final VoidCallback onTap;
+
+  const _SectionTitle({
+    required this.title,
+    required this.action,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: AppTypography.headingSm.copyWith(color: AppColors.white),
+            ),
+          ),
+          TextButton(
+            onPressed: onTap,
+            child: Text(
+              action,
+              style: AppTypography.labelMd.copyWith(color: AppColors.warmGold),
+            ),
+          ),
+        ],
+      );
+}
+
+class _SpecialCard extends StatelessWidget {
+  final MealModel? meal;
+  final VoidCallback? onTap;
+
+  const _SpecialCard({this.meal, this.onTap});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: SizedBox(
+            height: 205,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                meal?.imageUrl == null
+                    ? Image.asset(
+                        'assets/images/platter_hero.png',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.bottomCenter,
+                      )
+                    : Image.network(
+                        meal!.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          'assets/images/platter_hero.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Color(0xD61A211B)],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: 16,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.charcoal.withAlpha(175),
+                          borderRadius: BorderRadius.circular(100),
+                          border:
+                              Border.all(color: AppColors.white.withAlpha(38)),
+                        ),
+                        child: Text(
+                          '◷  ${meal?.prepTime ?? '30–40 min'}',
+                          style: AppTypography.labelSm.copyWith(
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        meal?.name ?? 'Herb Roasted Salmon',
+                        style: AppTypography.headingSm.copyWith(
+                          color: AppColors.white,
+                        ),
+                      ),
+                      Text(
+                        meal?.description ??
+                            'Pearl couscous · market vegetables',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white.withAlpha(190),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _EmptyMenu extends StatelessWidget {
+  const _EmptyMenu();
+
+  @override
+  Widget build(BuildContext context) => PremiumGlassCard(
+        dark: true,
+        child: Row(
+          children: [
+            const Icon(Icons.restaurant_menu_rounded,
+                color: AppColors.sageGreen),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'The chef’s menu is being prepared.',
+                style: AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(180),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _DeliveryStrip extends StatelessWidget {
+  const _DeliveryStrip();
+
+  @override
+  Widget build(BuildContext context) => PremiumGlassCard(
+        dark: true,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         child: Row(
           children: [
             Container(
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: AppColors.oliveLight,
+                color: AppColors.oliveGreen.withAlpha(85),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child:
-                  const Icon(Icons.search_rounded, color: AppColors.oliveGreen),
+              child: const Icon(
+                Icons.local_shipping_outlined,
+                color: AppColors.sageGreen,
+              ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Find lunch for today', style: AppTypography.titleSm),
                   Text(
-                    'Bowls, salads, warm plates, drinks',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    'Next delivery',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.white.withAlpha(140),
+                    ),
+                  ),
+                  Text(
+                    '12:30 PM – 1:00 PM',
+                    style: AppTypography.labelLg.copyWith(
+                      color: AppColors.white,
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded, color: AppColors.mutedText),
-          ],
-        ),
-      ),
-    )
-        .animate()
-        .fade(delay: 90.ms, duration: 260.ms)
-        .slideY(begin: 0.08, end: 0);
-  }
-}
-
-class _QuickActions extends StatelessWidget {
-  final WidgetRef ref;
-
-  const _QuickActions({required this.ref});
-
-  @override
-  Widget build(BuildContext context) {
-    final actions = [
-      _QuickAction(
-          Icons.restaurant_menu_rounded,
-          'Order',
-          'New meal',
-          AppColors.oliveGreen,
-          () => ref.read(clientNavIndexProvider.notifier).state = 1),
-      _QuickAction(
-          Icons.group_rounded,
-          'Join',
-          'Group order',
-          AppColors.terracotta,
-          () => ref.read(clientNavIndexProvider.notifier).state = 2),
-      _QuickAction(
-          Icons.local_shipping_outlined,
-          'Track',
-          'Delivery',
-          AppColors.warmGold,
-          () => ref.read(clientNavIndexProvider.notifier).state = 3),
-    ];
-
-    return Row(
-      children: actions.asMap().entries.map((entry) {
-        final action = entry.value;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-                right: entry.key == actions.length - 1 ? 0 : AppSpacing.md),
-            child: GestureDetector(
-              onTap: action.onTap,
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.warmIvory,
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(color: action.color.withAlpha(28)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.ambientShadow,
-                      blurRadius: 18,
-                      offset: Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: action.color.withAlpha(24),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(action.icon, color: action.color, size: 20),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(action.title, style: AppTypography.titleSm),
-                    Text(
-                      action.subtitle,
-                      style: AppTypography.caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ).animate().fade(
-              delay: Duration(milliseconds: 150 + entry.key * 70),
-              duration: 260.ms,
-            );
-      }).toList(),
-    );
-  }
-}
-
-class _GroupOrderSpotlight extends StatelessWidget {
-  final dynamic groupOrder;
-  final VoidCallback onTap;
-
-  const _GroupOrderSpotlight({required this.groupOrder, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.cardPadding),
-        decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.oliveGreen.withAlpha(54),
-              blurRadius: 26,
-              offset: const Offset(0, 14),
+            Text(
+              'In progress',
+              style: AppTypography.labelSm.copyWith(color: AppColors.sageGreen),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: AppColors.white.withAlpha(28),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.white.withAlpha(42)),
-                  ),
-                  child:
-                      const Icon(Icons.groups_rounded, color: AppColors.white),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        groupOrder.name,
-                        style: AppTypography.titleMd
-                            .copyWith(color: AppColors.white),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        '${groupOrder.participantCount} joined - ${groupOrder.deadlineCountdown}',
-                        style: AppTypography.bodySm
-                            .copyWith(color: AppColors.white.withAlpha(195)),
-                      ),
-                    ],
-                  ),
-                ),
-                StatusBadge.fromStatus(groupOrder.status,
-                    size: BadgeSize.small),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(100),
-              child: LinearProgressIndicator(
-                minHeight: 7,
-                value: groupOrder.participantProgress,
-                color: AppColors.warmGold,
-                backgroundColor: AppColors.white.withAlpha(38),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              label: 'Choose meal',
-              onPressed: onTap,
-              icon: Icons.arrow_forward_rounded,
-              variant: AppButtonVariant.ghost,
-            ),
-          ],
-        ),
-      ),
-    ).animate().fade(duration: 280.ms).slideY(begin: 0.08, end: 0);
-  }
-}
-
-class _MealPrepCard extends StatelessWidget {
-  final dynamic plan;
-
-  const _MealPrepCard({required this.plan});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        color: AppColors.warmIvory,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.ambientShadow,
-            blurRadius: 24,
-            offset: Offset(0, 14),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.terracottaLight,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(Icons.calendar_month_rounded,
-                    color: AppColors.terracotta),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(plan.name, style: AppTypography.titleMd),
-                    Text(
-                      'Next delivery ${_dateLabel(plan.nextDelivery)}',
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
-                    ),
-                  ],
-                ),
-              ),
-              StatusBadge.fromStatus(plan.status, size: BadgeSize.small),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              InfoPill(
-                  icon: Icons.lunch_dining_rounded,
-                  label: '${plan.mealsPerDay} meal/day'),
-              InfoPill(
-                  icon: Icons.payments_outlined,
-                  label: '\$${plan.budget?.toStringAsFixed(0) ?? '0'} budget',
-                  color: AppColors.terracotta),
-              InfoPill(
-                  icon: Icons.restaurant_rounded,
-                  label: plan.mealTypes.join(', '),
-                  color: AppColors.warmGold),
-            ],
-          ),
-        ],
-      ),
-    ).animate().fade(delay: 120.ms, duration: 260.ms);
-  }
-
-  String _dateLabel(DateTime? date) {
-    if (date == null) return 'soon';
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ];
-    return '${months[date.month - 1]} ${date.day}';
-  }
-}
-
-class _ActiveOrderCard extends StatelessWidget {
-  final dynamic order;
-
-  const _ActiveOrderCard({required this.order});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/client/orders/${order.id}/track'),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.cardPadding),
-        decoration: BoxDecoration(
-          color: AppColors.warmIvory,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.ambientShadow,
-              blurRadius: 20,
-              offset: Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: AppColors.oliveLight,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Icon(Icons.local_shipping_outlined,
-                  color: AppColors.oliveGreen),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(order.orderNumber, style: AppTypography.titleSm),
-                  Text(
-                    '${order.totalItems} items - ${order.deliveryTime ?? 'Today'} - \$${order.total.toStringAsFixed(2)}',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            StatusBadge.fromStatus(order.status, size: BadgeSize.small),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryGrid extends ConsumerWidget {
-  final VoidCallback onTap;
-
-  const _CategoryGrid({required this.onTap});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final categories = ref.watch(mealCategoriesProvider).valueOrNull ?? const [];
-    if (categories.isEmpty) return const SizedBox.shrink();
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: AppSpacing.md,
-        crossAxisSpacing: AppSpacing.md,
-        childAspectRatio: 1.18,
-      ),
-      itemCount: categories.length,
-      itemBuilder: (_, i) {
-        final category = categories[i];
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.warmIvory,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: AppColors.white.withAlpha(180)),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.ambientShadow,
-                  blurRadius: 18,
-                  offset: Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                    child: PremiumImage(
-                      imageUrl: category.imageUrl,
-                      height: double.infinity,
-                      borderRadius: BorderRadius.circular(16),
-                      icon: Icons.restaurant_menu_rounded,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: Text(
-                    category.name,
-                    style: AppTypography.titleSm,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ).animate().fade(
-              delay: Duration(milliseconds: i * 55),
-              duration: 240.ms,
-            );
-      },
-    );
-  }
-}
-
-class _QuickAction {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickAction(
-      this.icon, this.title, this.subtitle, this.color, this.onTap);
+      );
 }

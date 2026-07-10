@@ -52,9 +52,9 @@ class RoleBasedAppScaffold extends StatelessWidget {
     required this.onDestinationSelected,
     required this.screens,
     required this.roleLabel,
-    this.activeColor = AppColors.oliveGreen,
-    this.activeBackground = AppColors.oliveLight,
-    this.backgroundColor = AppColors.creamBackground,
+    this.activeColor = AppColors.warmGold,
+    this.activeBackground = AppColors.white,
+    this.backgroundColor = AppColors.charcoal,
     this.overlay,
   })  : assert(destinations.length == screens.length),
         assert(destinations.length >= 2 && destinations.length <= 5),
@@ -90,7 +90,10 @@ class RoleBasedAppScaffold extends StatelessWidget {
                       roleLabel: roleLabel,
                       extended: constraints.maxWidth >= _extendedRailBreakpoint,
                     ),
-                    const VerticalDivider(width: 1),
+                    VerticalDivider(
+                      width: 1,
+                      color: AppColors.white.withAlpha(18),
+                    ),
                     Expanded(child: content),
                   ],
                 )
@@ -140,14 +143,14 @@ class FloatingRoleNavigationBar extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.creamCanvas,
+            color: AppColors.charcoal.withAlpha(250),
             borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: AppColors.lightBorder),
+            border: Border.all(color: AppColors.white.withAlpha(24)),
             boxShadow: const [
               BoxShadow(
-                color: AppColors.ambientShadow,
-                blurRadius: 18,
-                offset: Offset(0, 7),
+                color: AppColors.deepShadow,
+                blurRadius: 26,
+                offset: Offset(0, 10),
               ),
             ],
           ),
@@ -194,8 +197,10 @@ class _MobileNavigationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = selected ? AppColors.white : AppColors.mutedText;
-    final labelColor = selected ? activeColor : AppColors.mutedText;
+    final iconColor =
+        selected ? AppColors.charcoal : AppColors.white.withAlpha(140);
+    final labelColor =
+        selected ? AppColors.warmGold : AppColors.white.withAlpha(130);
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 220);
@@ -231,18 +236,20 @@ class _MobileNavigationItem extends StatelessWidget {
                         height: selected ? 54 : 40,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: selected ? activeColor : Colors.transparent,
+                          color: selected
+                              ? AppColors.warmGold
+                              : Colors.transparent,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: selected
-                                ? activeBackground
+                                ? AppColors.charcoal
                                 : Colors.transparent,
                             width: selected ? 3 : 0,
                           ),
                           boxShadow: selected
                               ? [
                                   BoxShadow(
-                                    color: activeColor.withAlpha(48),
+                                    color: AppColors.warmGold.withAlpha(55),
                                     blurRadius: 12,
                                     offset: const Offset(0, 5),
                                   ),
@@ -331,7 +338,7 @@ class _RoleNavigationRail extends StatelessWidget {
     return SafeArea(
       right: false,
       child: NavigationRail(
-        backgroundColor: AppColors.creamCanvas,
+        backgroundColor: AppColors.charcoal,
         selectedIndex: currentIndex,
         extended: extended,
         minWidth: 80,
@@ -340,16 +347,17 @@ class _RoleNavigationRail extends StatelessWidget {
         labelType: extended
             ? NavigationRailLabelType.none
             : NavigationRailLabelType.all,
-        indicatorColor: activeBackground,
+        indicatorColor: AppColors.white.withAlpha(18),
         selectedIconTheme: IconThemeData(color: activeColor, size: 22),
         unselectedIconTheme:
-            const IconThemeData(color: AppColors.mutedText, size: 22),
+            IconThemeData(color: AppColors.white.withAlpha(120), size: 22),
         selectedLabelTextStyle: AppTypography.labelMd.copyWith(
           color: activeColor,
           fontWeight: FontWeight.w700,
         ),
-        unselectedLabelTextStyle:
-            AppTypography.labelMd.copyWith(color: AppColors.mutedText),
+        unselectedLabelTextStyle: AppTypography.labelMd.copyWith(
+          color: AppColors.white.withAlpha(120),
+        ),
         leading: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -370,7 +378,7 @@ class _RoleNavigationRail extends StatelessWidget {
                 selected: selected,
                 child: _NavigationIcon(
                   icon: item.icon,
-                  color: AppColors.mutedText,
+                  color: AppColors.white.withAlpha(120),
                   badgeCount: item.badgeCount,
                 ),
               ),
@@ -412,13 +420,13 @@ class _RailBrand extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: AppColors.oliveLight,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.sageGreen.withAlpha(70)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: const Icon(
         Icons.restaurant_rounded,
-        color: AppColors.oliveGreen,
+        color: AppColors.warmGold,
         size: 21,
       ),
     );
@@ -441,7 +449,7 @@ class _RailBrand extends StatelessWidget {
               Text(
                 'Platter',
                 style: AppTypography.titleMd.copyWith(
-                  color: AppColors.charcoal,
+                  color: AppColors.white,
                   fontWeight: FontWeight.w700,
                 ),
                 maxLines: 1,
@@ -450,7 +458,7 @@ class _RailBrand extends StatelessWidget {
               Text(
                 roleLabel,
                 style: AppTypography.caption.copyWith(
-                  color: AppColors.mutedText,
+                  color: AppColors.white.withAlpha(130),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

@@ -17,16 +17,18 @@ class ClientGroupOrdersScreen extends ConsumerStatefulWidget {
   const ClientGroupOrdersScreen({super.key});
 
   @override
-  ConsumerState<ClientGroupOrdersScreen> createState() => _ClientGroupOrdersScreenState();
+  ConsumerState<ClientGroupOrdersScreen> createState() =>
+      _ClientGroupOrdersScreenState();
 }
 
-class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScreen> {
+class _ClientGroupOrdersScreenState
+    extends ConsumerState<ClientGroupOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final goAsync = ref.watch(myGroupOrdersProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: goAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -57,13 +59,16 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
                     ),
                     children: [
                       Text('Group orders',
-                          style: AppTypography.displayMedium
-                              .copyWith(fontSize: 34)),
+                          style: AppTypography.displayMedium.copyWith(
+                            fontSize: 34,
+                            color: AppColors.white,
+                          )),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Coordinate team meals without the spreadsheet energy.',
-                        style: AppTypography.bodyMd
-                            .copyWith(color: AppColors.mutedText),
+                        style: AppTypography.bodyMd.copyWith(
+                          color: AppColors.white.withAlpha(150),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       _JoinCodePanel(onTap: () => _showJoinDialog(context)),
@@ -72,7 +77,8 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
                       const SizedBox(height: AppSpacing.sectionSpacing),
                       const SectionHeader(
                         title: 'Open invitations',
-                        subtitle: 'Select your meal before the deadline closes.',
+                        subtitle:
+                            'Select your meal before the deadline closes.',
                       ),
                       const SizedBox(height: AppSpacing.md),
                       ...groupOrders.asMap().entries.map(
@@ -106,7 +112,7 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => Container(
         decoration: const BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.charcoal,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: EdgeInsets.fromLTRB(
@@ -125,14 +131,14 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.lg),
                 decoration: BoxDecoration(
-                  color: AppColors.softBorder,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             Text(
               'Group order actions',
-              style: AppTypography.titleLg,
+              style: AppTypography.titleLg.copyWith(color: AppColors.white),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -179,14 +185,24 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Join group order', style: AppTypography.headingMd),
+        backgroundColor: AppColors.charcoal,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: BorderSide(color: AppColors.white.withAlpha(28)),
+        ),
+        title: Text(
+          'Join group order',
+          style: AppTypography.headingMd.copyWith(color: AppColors.white),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Enter the invite code shared by your office manager.',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+              style: AppTypography.bodyMd.copyWith(
+                color: AppColors.white.withAlpha(145),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             AppTextField(
@@ -265,7 +281,7 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => Container(
         decoration: const BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.charcoal,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: EdgeInsets.fromLTRB(
@@ -285,7 +301,7 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.softBorder,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -297,14 +313,16 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
                 Expanded(
                   child: Text(
                     groupOrder.name,
-                    style: AppTypography.titleLg,
+                    style: AppTypography.titleLg.copyWith(
+                      color: AppColors.white,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(sheetCtx).pop(),
-                  icon: const Icon(Icons.close_rounded, color: AppColors.mutedText),
+                  icon: const Icon(Icons.close_rounded, color: AppColors.white),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -313,12 +331,15 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
             const SizedBox(height: AppSpacing.sm),
             Text(
               '${groupOrder.participantCount} people joined · Deadline ${groupOrder.deadlineCountdown}',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+              style: AppTypography.bodyMd.copyWith(
+                color: AppColors.white.withAlpha(145),
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             StepProgressIndicator(
               totalSteps: 3,
-              currentStep: groupOrder.participants.any((p) => p.hasSubmitted) ? 3 : 1,
+              currentStep:
+                  groupOrder.participants.any((p) => p.hasSubmitted) ? 3 : 1,
               labels: const ['Joined', 'Meal', 'Confirm'],
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -336,7 +357,6 @@ class _ClientGroupOrdersScreenState extends ConsumerState<ClientGroupOrdersScree
       ),
     );
   }
-
 }
 
 class _JoinCodePanel extends StatelessWidget {
@@ -351,9 +371,9 @@ class _JoinCodePanel extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          gradient: AppColors.cardGradient,
+          color: AppColors.white.withAlpha(18),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
+          border: Border.all(color: AppColors.white.withAlpha(28)),
           boxShadow: const [
             BoxShadow(
               color: AppColors.ambientShadow,
@@ -368,8 +388,9 @@ class _JoinCodePanel extends StatelessWidget {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.oliveLight,
+                color: AppColors.oliveGreen.withAlpha(35),
                 borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.oliveGreen.withAlpha(70)),
               ),
               child: const Icon(Icons.vpn_key_rounded,
                   color: AppColors.oliveGreen),
@@ -379,11 +400,16 @@ class _JoinCodePanel extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Have an invite code?', style: AppTypography.titleMd),
+                  Text(
+                    'Have an invite code?',
+                    style:
+                        AppTypography.titleMd.copyWith(color: AppColors.white),
+                  ),
                   Text(
                     'Join a company lunch in seconds.',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText),
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.white.withAlpha(145),
+                    ),
                   ),
                 ],
               ),
@@ -419,9 +445,9 @@ class _GroupOrderCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          color: AppColors.warmIvory,
+          color: AppColors.white.withAlpha(18),
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
+          border: Border.all(color: AppColors.white.withAlpha(28)),
           boxShadow: const [
             BoxShadow(
               color: AppColors.ambientShadow,
@@ -452,14 +478,17 @@ class _GroupOrderCard extends StatelessWidget {
                     children: [
                       Text(
                         groupOrder.name,
-                        style: AppTypography.titleMd,
+                        style: AppTypography.titleMd.copyWith(
+                          color: AppColors.white,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         groupOrder.companyName ?? 'Company lunch',
-                        style: AppTypography.bodySm
-                            .copyWith(color: AppColors.mutedText),
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white.withAlpha(145),
+                        ),
                       ),
                     ],
                   ),
@@ -566,7 +595,12 @@ class _ProgressRow extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: AppTypography.caption),
+            Text(
+              label,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.white.withAlpha(135),
+              ),
+            ),
             Text(valueLabel,
                 style: AppTypography.caption
                     .copyWith(color: color, fontWeight: FontWeight.w700)),
@@ -599,9 +633,9 @@ class _CreateGroupPanel extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.white.withAlpha(18),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.softBorder),
+          border: Border.all(color: AppColors.white.withAlpha(28)),
           boxShadow: const [
             BoxShadow(
               color: AppColors.ambientShadow,
@@ -619,19 +653,23 @@ class _CreateGroupPanel extends StatelessWidget {
                 color: AppColors.terracotta.withAlpha(26),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Icon(Icons.add_rounded,
-                  color: AppColors.terracotta),
+              child: const Icon(Icons.add_rounded, color: AppColors.terracotta),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Start a new group order', style: AppTypography.titleMd),
+                  Text(
+                    'Start a new group order',
+                    style:
+                        AppTypography.titleMd.copyWith(color: AppColors.white),
+                  ),
                   Text(
                     'Coordinate catering or lunch for your team.',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText),
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.white.withAlpha(145),
+                    ),
                   ),
                 ],
               ),
@@ -678,7 +716,9 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
 
   String? get _validationError {
     if (_selectedDate == null || _selectedTime == null) return null;
-    if (_selectedDeadlineDate == null || _selectedDeadlineTime == null) return null;
+    if (_selectedDeadlineDate == null || _selectedDeadlineTime == null) {
+      return null;
+    }
 
     final deliveryDateTime = DateTime(
       _selectedDate!.year,
@@ -742,7 +782,8 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
   Future<void> _pickDeadlineTime() async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: _selectedDeadlineTime ?? const TimeOfDay(hour: 10, minute: 0),
+      initialTime:
+          _selectedDeadlineTime ?? const TimeOfDay(hour: 10, minute: 0),
     );
     if (picked != null) {
       setState(() => _selectedDeadlineTime = picked);
@@ -754,6 +795,7 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
       context: context,
       barrierDismissible: false,
       builder: (dialogCtx) => Dialog(
+        backgroundColor: AppColors.charcoal,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -767,27 +809,33 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                   color: AppColors.oliveLight,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_circle_rounded, color: AppColors.oliveGreen, size: 36),
+                child: const Icon(Icons.check_circle_rounded,
+                    color: AppColors.oliveGreen, size: 36),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 'Group Order Created!',
-                style: AppTypography.headingMd,
+                style: AppTypography.headingMd.copyWith(
+                  color: AppColors.white,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Share this code with your friends/colleagues to let them join and choose their meals.',
-                style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+                style: AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(145),
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.creamBackground,
+                  color: AppColors.white.withAlpha(18),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.softBorder),
+                  border: Border.all(color: AppColors.white.withAlpha(28)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -803,10 +851,12 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                     ),
                     const SizedBox(width: AppSpacing.md),
                     IconButton(
-                      icon: const Icon(Icons.copy_rounded, color: AppColors.oliveGreen),
+                      icon: const Icon(Icons.copy_rounded,
+                          color: AppColors.oliveGreen),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: code));
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(const SnackBar(
                           content: Text('Code copied to clipboard!'),
                           backgroundColor: AppColors.oliveGreen,
                           duration: Duration(seconds: 1),
@@ -867,19 +917,21 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
     setState(() => _isLoading = true);
 
     try {
-      final formattedTime = '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}';
+      final formattedTime =
+          '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}';
       final double? budget = _budget;
       final int? maxParticipants = _maxParticipants;
-      final groupOrder = await widget.ref.read(groupOrdersRepositoryProvider).create(
-            name: _nameCtrl.text.trim(),
-            deliveryAddress: _addressCtrl.text.trim(),
-            deliveryDate: deliveryDateTime,
-            deliveryTime: formattedTime,
-            orderDeadline: deadlineDateTime,
-            budgetPerPerson: budget,
-            maxParticipants: maxParticipants,
-            includeCreator: _includeMe,
-          );
+      final groupOrder =
+          await widget.ref.read(groupOrdersRepositoryProvider).create(
+                name: _nameCtrl.text.trim(),
+                deliveryAddress: _addressCtrl.text.trim(),
+                deliveryDate: deliveryDateTime,
+                deliveryTime: formattedTime,
+                orderDeadline: deadlineDateTime,
+                budgetPerPerson: budget,
+                maxParticipants: maxParticipants,
+                includeCreator: _includeMe,
+              );
       widget.ref.invalidate(myGroupOrdersProvider);
       if (mounted) {
         Navigator.pop(context);
@@ -902,12 +954,25 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     final validationErr = _validationError;
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.charcoal,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -929,7 +994,7 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: AppColors.softBorder,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -937,10 +1002,16 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Create Group Order', style: AppTypography.titleLg),
+                  Text(
+                    'Create Group Order',
+                    style: AppTypography.titleLg.copyWith(
+                      color: AppColors.white,
+                    ),
+                  ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, color: AppColors.mutedText),
+                    icon:
+                        const Icon(Icons.close_rounded, color: AppColors.white),
                   ),
                 ],
               ),
@@ -951,7 +1022,9 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                 hint: 'Friday Team Lunch',
                 controller: _nameCtrl,
                 prefixIcon: Icons.group_outlined,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter a name' : null,
+                validator: (val) => val == null || val.trim().isEmpty
+                    ? 'Please enter a name'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               AppTextField(
@@ -960,12 +1033,15 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                 hint: 'Office Lobby (1st floor)',
                 controller: _addressCtrl,
                 prefixIcon: Icons.location_on_outlined,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Please enter an address' : null,
+                validator: (val) => val == null || val.trim().isEmpty
+                    ? 'Please enter an address'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               _FormNumberStepper(
                 label: 'Budget per Person (Optional)',
-                subtitle: _budget == null ? 'No limit set' : 'Limit per participant',
+                subtitle:
+                    _budget == null ? 'No limit set' : 'Limit per participant',
                 prefixIcon: Icons.attach_money_rounded,
                 initialValue: _budget,
                 min: 0,
@@ -976,17 +1052,22 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
               const SizedBox(height: AppSpacing.md),
               _FormNumberStepper(
                 label: 'Number of Persons / Max Participants',
-                subtitle: _maxParticipants == null ? 'Unlimited participants' : 'Size limit of group',
+                subtitle: _maxParticipants == null
+                    ? 'Unlimited participants'
+                    : 'Size limit of group',
                 prefixIcon: Icons.people_outline_rounded,
                 initialValue: _maxParticipants,
                 min: 0,
                 step: 1,
                 isDecimal: false,
-                onChanged: (val) => setState(() => _maxParticipants = val?.toInt()),
+                onChanged: (val) =>
+                    setState(() => _maxParticipants = val?.toInt()),
               ),
               const SizedBox(height: AppSpacing.sm),
               SwitchListTile.adaptive(
-                title: Text('Include myself in this group order', style: AppTypography.bodyMd),
+                title: Text('Include myself in this group order',
+                    style:
+                        AppTypography.bodyMd.copyWith(color: AppColors.white)),
                 value: _includeMe,
                 onChanged: (val) => setState(() => _includeMe = val),
                 activeTrackColor: AppColors.oliveGreen,
@@ -995,20 +1076,28 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
               const SizedBox(height: AppSpacing.lg),
 
               // Delivery selection row
-              Text('Delivery Schedule', style: AppTypography.labelMd.copyWith(color: AppColors.charcoal)),
+              Text('Delivery Schedule',
+                  style:
+                      AppTypography.labelMd.copyWith(color: AppColors.white)),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.calendar_today_rounded, size: 16),
-                      label: Text(_selectedDate == null ? 'Select Date' : '${_selectedDate!.day} ${months[_selectedDate!.month - 1]}'),
+                      label: Text(_selectedDate == null
+                          ? 'Select Date'
+                          : '${_selectedDate!.day} ${months[_selectedDate!.month - 1]}'),
                       onPressed: _pickDeliveryDate,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: validationErr != null ? AppColors.errorRed : AppColors.softBorder),
-                        foregroundColor: AppColors.charcoal,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side: BorderSide(
+                            color: validationErr != null
+                                ? AppColors.errorRed
+                                : AppColors.white.withAlpha(28)),
+                        foregroundColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
@@ -1016,13 +1105,19 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.access_time_rounded, size: 16),
-                      label: Text(_selectedTime == null ? 'Select Time' : _selectedTime!.format(context)),
+                      label: Text(_selectedTime == null
+                          ? 'Select Time'
+                          : _selectedTime!.format(context)),
                       onPressed: _pickDeliveryTime,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: validationErr != null ? AppColors.errorRed : AppColors.softBorder),
-                        foregroundColor: AppColors.charcoal,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side: BorderSide(
+                            color: validationErr != null
+                                ? AppColors.errorRed
+                                : AppColors.white.withAlpha(28)),
+                        foregroundColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
@@ -1032,20 +1127,28 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
               const SizedBox(height: AppSpacing.lg),
 
               // Deadline selection row
-              Text('Order Deadline (Lock submissions)', style: AppTypography.labelMd.copyWith(color: AppColors.charcoal)),
+              Text('Order Deadline (Lock submissions)',
+                  style:
+                      AppTypography.labelMd.copyWith(color: AppColors.white)),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.calendar_today_rounded, size: 16),
-                      label: Text(_selectedDeadlineDate == null ? 'Select Date' : '${_selectedDeadlineDate!.day} ${months[_selectedDeadlineDate!.month - 1]}'),
+                      label: Text(_selectedDeadlineDate == null
+                          ? 'Select Date'
+                          : '${_selectedDeadlineDate!.day} ${months[_selectedDeadlineDate!.month - 1]}'),
                       onPressed: _pickDeadlineDate,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: validationErr != null ? AppColors.errorRed : AppColors.softBorder),
-                        foregroundColor: AppColors.charcoal,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side: BorderSide(
+                            color: validationErr != null
+                                ? AppColors.errorRed
+                                : AppColors.white.withAlpha(28)),
+                        foregroundColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
@@ -1053,13 +1156,19 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.access_time_rounded, size: 16),
-                      label: Text(_selectedDeadlineTime == null ? 'Select Time' : _selectedDeadlineTime!.format(context)),
+                      label: Text(_selectedDeadlineTime == null
+                          ? 'Select Time'
+                          : _selectedDeadlineTime!.format(context)),
                       onPressed: _pickDeadlineTime,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: BorderSide(color: validationErr != null ? AppColors.errorRed : AppColors.softBorder),
-                        foregroundColor: AppColors.charcoal,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side: BorderSide(
+                            color: validationErr != null
+                                ? AppColors.errorRed
+                                : AppColors.white.withAlpha(28)),
+                        foregroundColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
@@ -1069,7 +1178,8 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
               if (validationErr != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withAlpha(26),
                     borderRadius: BorderRadius.circular(12),
@@ -1077,12 +1187,15 @@ class _CreateGroupOrderSheetState extends State<_CreateGroupOrderSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.errorRed),
+                      const Icon(Icons.error_outline_rounded,
+                          color: AppColors.errorRed),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           validationErr,
-                          style: AppTypography.bodySm.copyWith(color: AppColors.errorRed, fontWeight: FontWeight.w600),
+                          style: AppTypography.bodySm.copyWith(
+                              color: AppColors.errorRed,
+                              fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -1139,7 +1252,9 @@ class _FormNumberStepperState extends State<_FormNumberStepper> {
     super.initState();
     _currentValue = widget.initialValue;
     _controller = TextEditingController(
-      text: _currentValue == null || _currentValue == 0 ? '' : _currentValue!.toString(),
+      text: _currentValue == null || _currentValue == 0
+          ? ''
+          : _currentValue!.toString(),
     );
   }
 
@@ -1171,7 +1286,8 @@ class _FormNumberStepperState extends State<_FormNumberStepper> {
       widget.onChanged(null);
       return;
     }
-    final parsed = widget.isDecimal ? double.tryParse(trimmed) : int.tryParse(trimmed);
+    final parsed =
+        widget.isDecimal ? double.tryParse(trimmed) : int.tryParse(trimmed);
     if (parsed != null) {
       setState(() => _currentValue = parsed);
       widget.onChanged(parsed == 0 ? null : parsed);
@@ -1193,14 +1309,15 @@ class _FormNumberStepperState extends State<_FormNumberStepper> {
 
   @override
   Widget build(BuildContext context) {
-    final canDecrement = _currentValue != null && _currentValue! > (widget.min ?? 0);
+    final canDecrement =
+        _currentValue != null && _currentValue! > (widget.min ?? 0);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.softBorder),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Row(
         children: [
@@ -1211,25 +1328,33 @@ class _FormNumberStepperState extends State<_FormNumberStepper> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(widget.label, style: AppTypography.labelMd.copyWith(color: AppColors.charcoal)),
+                Text(widget.label,
+                    style:
+                        AppTypography.labelMd.copyWith(color: AppColors.white)),
                 if (widget.subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(widget.subtitle!, style: AppTypography.bodySm.copyWith(color: AppColors.mutedText)),
+                  Text(widget.subtitle!,
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(135),
+                      )),
                 ],
               ],
             ),
           ),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.creamBackground,
+              color: AppColors.white.withAlpha(12),
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.white.withAlpha(22)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   icon: const Icon(Icons.remove_rounded, size: 18),
-                  color: canDecrement ? AppColors.oliveGreen : AppColors.mutedText.withAlpha(128),
+                  color: canDecrement
+                      ? AppColors.oliveGreen
+                      : AppColors.mutedText.withAlpha(128),
                   onPressed: canDecrement ? _decrement : null,
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(8),
@@ -1244,13 +1369,13 @@ class _FormNumberStepperState extends State<_FormNumberStepper> {
                     ),
                     textAlign: TextAlign.center,
                     style: AppTypography.titleMd.copyWith(
-                      color: AppColors.charcoal,
+                      color: AppColors.white,
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
                       hintText: 'No limit',
                       hintStyle: AppTypography.bodySm.copyWith(
-                        color: AppColors.mutedText,
+                        color: AppColors.white.withAlpha(110),
                         fontWeight: FontWeight.normal,
                       ),
                       border: InputBorder.none,
@@ -1275,4 +1400,3 @@ class _FormNumberStepperState extends State<_FormNumberStepper> {
     );
   }
 }
-

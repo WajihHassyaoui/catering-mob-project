@@ -8,7 +8,7 @@ import '../../../../../shared/models/review_model.dart';
 import '../../../../../shared/models/meal_model.dart';
 import '../../../../../shared/widgets/app_button.dart';
 import '../../../../../shared/widgets/app_text_field.dart';
-import '../../../../../shared/widgets/empty_state_widget.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../providers/client_providers.dart';
 import '../../providers/profile_providers.dart';
 
@@ -24,140 +24,155 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
   Widget build(BuildContext context) {
     final reviewsAsync = ref.watch(reviewsProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.oliveGreen),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('My Reviews',
-            style: AppTypography.headingMd.copyWith(color: AppColors.oliveGreen)),
-        centerTitle: true,
-      ),
+    return PremiumScaffold(
+      dark: true,
       body: SafeArea(
-        child: reviewsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => EmptyStateWidget(
-            icon: Icons.cloud_off_rounded,
-            title: 'Could not load reviews',
-            message: '$e',
-            actionLabel: 'Retry',
-            onAction: () => ref.invalidate(reviewsProvider),
-          ),
-          data: (reviews) => reviews.isEmpty
-              ? Center(
-                  child: Text('No reviews submitted yet.',
-                      style: AppTypography.bodyMd
-                          .copyWith(color: AppColors.mutedText)),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.pagePadding,
-                    AppSpacing.xl,
-                    AppSpacing.pagePadding,
-                    100,
-                  ),
-                  itemCount: reviews.length,
-                  itemBuilder: (context, i) {
-                    final rev = reviews[i];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                        decoration: BoxDecoration(
-                          color: AppColors.warmIvory,
-                          borderRadius: BorderRadius.circular(AppRadius.card),
-                          border:
-                              Border.all(color: AppColors.white.withAlpha(180)),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: AppColors.ambientShadow,
-                              blurRadius: 16,
-                              offset: Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(rev.mealName,
-                                      style: AppTypography.titleSm,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '${rev.createdAt.month}/${rev.createdAt.day}/${rev.createdAt.year}',
-                                  style: AppTypography.caption
-                                      .copyWith(color: AppColors.mutedText),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: List.generate(
-                                      5,
-                                      (starIdx) => Icon(
-                                            starIdx < rev.rating
-                                                ? Icons.star_rounded
-                                                : Icons.star_outline_rounded,
-                                            color: AppColors.warmGold,
-                                            size: 16,
-                                          )),
-                                ),
-                                Row(
-                                  children: [
-                                    IconButton(
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      icon: const Icon(Icons.edit_outlined,
-                                          color: AppColors.mutedText, size: 18),
-                                      onPressed: () => _showReviewFormSheet(
-                                          context,
-                                          review: rev),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    IconButton(
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                      icon: const Icon(
-                                          Icons.delete_outline_rounded,
-                                          color: AppColors.terracotta,
-                                          size: 18),
-                                      onPressed: () =>
-                                          _confirmDelete(context, rev),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              rev.comment,
-                              style: AppTypography.bodySm
-                                  .copyWith(color: AppColors.mutedText),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+              child: PremiumPageHeader(
+                title: 'My Reviews',
+                subtitle: 'Meal ratings and comments from past orders',
+                icon: Icons.rate_review_outlined,
+                onBack: () => context.pop(),
+              ),
+            ),
+            Expanded(
+              child: reviewsAsync.when(
+                loading: () =>
+                    const PremiumLoadingPanel(message: 'Loading reviews...'),
+                error: (e, _) => PremiumEmptyPanel(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Could not load reviews',
+                  message: '$e',
+                  actionLabel: 'Retry',
+                  onAction: () => ref.invalidate(reviewsProvider),
                 ),
+                data: (reviews) => reviews.isEmpty
+                    ? const PremiumEmptyPanel(
+                        icon: Icons.rate_review_outlined,
+                        title: 'No reviews submitted yet',
+                        message: 'After lunch, leave a note for the kitchen.',
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.pagePadding,
+                          AppSpacing.xl,
+                          AppSpacing.pagePadding,
+                          100,
+                        ),
+                        itemCount: reviews.length,
+                        itemBuilder: (context, i) {
+                          final rev = reviews[i];
+                          return Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.md),
+                            child: Container(
+                              padding:
+                                  const EdgeInsets.all(AppSpacing.cardPadding),
+                              decoration: BoxDecoration(
+                                color: AppColors.white.withAlpha(18),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.card),
+                                border: Border.all(
+                                    color: AppColors.white.withAlpha(28)),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: AppColors.deepShadow,
+                                    blurRadius: 16,
+                                    offset: Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(rev.mealName,
+                                            style: AppTypography.titleSm
+                                                .copyWith(
+                                                    color: AppColors.white),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '${rev.createdAt.month}/${rev.createdAt.day}/${rev.createdAt.year}',
+                                        style: AppTypography.caption.copyWith(
+                                            color:
+                                                AppColors.white.withAlpha(125)),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: List.generate(
+                                            5,
+                                            (starIdx) => Icon(
+                                                  starIdx < rev.rating
+                                                      ? Icons.star_rounded
+                                                      : Icons
+                                                          .star_outline_rounded,
+                                                  color: AppColors.warmGold,
+                                                  size: 16,
+                                                )),
+                                      ),
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                            icon: Icon(Icons.edit_outlined,
+                                                color: AppColors.white
+                                                    .withAlpha(130),
+                                                size: 18),
+                                            onPressed: () =>
+                                                _showReviewFormSheet(context,
+                                                    review: rev),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          IconButton(
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                            icon: const Icon(
+                                                Icons.delete_outline_rounded,
+                                                color: AppColors.terracotta,
+                                                size: 18),
+                                            onPressed: () =>
+                                                _confirmDelete(context, rev),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Text(
+                                    rev.comment,
+                                    style: AppTypography.bodySm.copyWith(
+                                        color: AppColors.white.withAlpha(145)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.oliveGreen,
+        backgroundColor: AppColors.terracotta,
         icon: const Icon(Icons.rate_review_outlined, color: Colors.white),
         label: const Text('Write Review',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -214,12 +229,13 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
     final formKey = GlobalKey<FormState>();
     MealModel? selectedMeal;
     int rating = review?.rating ?? 5;
-    final commentController = TextEditingController(text: review?.comment ?? '');
+    final commentController =
+        TextEditingController(text: review?.comment ?? '');
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -252,9 +268,11 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(isEdit ? 'Edit Review' : 'Write a Review',
-                                  style: AppTypography.headingMd),
+                                  style: AppTypography.headingMd
+                                      .copyWith(color: AppColors.white)),
                               IconButton(
-                                icon: const Icon(Icons.close_rounded),
+                                icon: const Icon(Icons.close_rounded,
+                                    color: AppColors.white),
                                 onPressed: () => Navigator.pop(context),
                               ),
                             ],
@@ -269,26 +287,33 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
                             const SizedBox(height: AppSpacing.md),
                           ] else ...[
                             Text('Select Meal to Review',
-                                style: AppTypography.caption),
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.white.withAlpha(135),
+                                )),
                             const SizedBox(height: AppSpacing.xs),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               decoration: BoxDecoration(
-                                color: AppColors.warmIvory,
+                                color: AppColors.white.withAlpha(18),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.softBorder),
+                                border: Border.all(
+                                  color: AppColors.white.withAlpha(28),
+                                ),
                               ),
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton<MealModel>(
                                   value: selectedMeal,
                                   isExpanded: true,
                                   hint: const Text('Loading meals…'),
-                                  dropdownColor: AppColors.creamBackground,
+                                  dropdownColor: AppColors.charcoal,
                                   items: meals.map((meal) {
                                     return DropdownMenuItem<MealModel>(
                                       value: meal,
                                       child: Text(meal.name,
-                                          style: AppTypography.bodyMd),
+                                          style: AppTypography.bodyMd.copyWith(
+                                            color: AppColors.white,
+                                          )),
                                     );
                                   }).toList(),
                                   onChanged: (val) {
@@ -299,7 +324,12 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
                             ),
                             const SizedBox(height: AppSpacing.md),
                           ],
-                          Text('Rating', style: AppTypography.caption),
+                          Text(
+                            'Rating',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.white.withAlpha(135),
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: List.generate(5, (index) {
@@ -325,9 +355,10 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
                             controller: commentController,
                             maxLines: 4,
                             prefixIcon: Icons.edit_note_rounded,
-                            validator: (val) => val == null || val.trim().isEmpty
-                                ? 'Please write some details'
-                                : null,
+                            validator: (val) =>
+                                val == null || val.trim().isEmpty
+                                    ? 'Please write some details'
+                                    : null,
                           ),
                           const SizedBox(height: AppSpacing.xl),
                           AppButton(
@@ -381,7 +412,8 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> {
       if (context.mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(isEdit ? 'Review updated' : 'Review submitted')),
+          SnackBar(
+              content: Text(isEdit ? 'Review updated' : 'Review submitted')),
         );
       }
     } catch (e) {

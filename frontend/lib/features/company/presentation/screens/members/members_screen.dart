@@ -20,7 +20,7 @@ class MembersScreen extends ConsumerWidget {
     final membersAsync = ref.watch(companyMembersProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: membersAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -32,67 +32,71 @@ class MembersScreen extends ConsumerWidget {
             onAction: () => ref.invalidate(companyMembersProvider),
           ),
           data: (members) => members.isEmpty
-            ? EmptyStateWidget(
-                icon: Icons.people_outline_rounded,
-                title: 'No members yet',
-                message:
-                    'Invite your team to unlock company ordering controls.',
-                actionLabel: 'Invite members',
-                onAction: () => context.push('/company/members/invite'),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pagePadding,
-                  AppSpacing.xl,
-                  AppSpacing.pagePadding,
-                  AppSpacing.huge,
+              ? EmptyStateWidget(
+                  icon: Icons.people_outline_rounded,
+                  title: 'No members yet',
+                  message:
+                      'Invite your team to unlock company ordering controls.',
+                  actionLabel: 'Invite members',
+                  onAction: () => context.push('/company/members/invite'),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pagePadding,
+                    AppSpacing.xl,
+                    AppSpacing.pagePadding,
+                    AppSpacing.huge,
+                  ),
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Members',
+                                  style: AppTypography.displayMedium.copyWith(
+                                    fontSize: 34,
+                                    color: AppColors.white,
+                                  )),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                '${members.length} employees linked to company ordering.',
+                                style: AppTypography.bodyMd.copyWith(
+                                  color: AppColors.white.withAlpha(150),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        AppButton(
+                          label: 'Invite',
+                          icon: Icons.person_add_outlined,
+                          fullWidth: false,
+                          size: AppButtonSize.small,
+                          onPressed: () =>
+                              context.push('/company/members/invite'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    _SearchPanel(),
+                    const SizedBox(height: AppSpacing.sectionSpacing),
+                    const SectionHeader(
+                      title: 'Team directory',
+                      subtitle: 'Spending limits and permissions at a glance.',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    ...members.asMap().entries.map(
+                          (entry) => Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.lg),
+                            child: _MemberCard(
+                                member: entry.value, index: entry.key),
+                          ),
+                        ),
+                  ],
                 ),
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Members',
-                                style: AppTypography.displayMedium
-                                    .copyWith(fontSize: 34)),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              '${members.length} employees linked to company ordering.',
-                              style: AppTypography.bodyMd
-                                  .copyWith(color: AppColors.mutedText),
-                            ),
-                          ],
-                        ),
-                      ),
-                      AppButton(
-                        label: 'Invite',
-                        icon: Icons.person_add_outlined,
-                        fullWidth: false,
-                        size: AppButtonSize.small,
-                        onPressed: () =>
-                            context.push('/company/members/invite'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  _SearchPanel(),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  const SectionHeader(
-                    title: 'Team directory',
-                    subtitle: 'Spending limits and permissions at a glance.',
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ...members.asMap().entries.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                          child: _MemberCard(
-                              member: entry.value, index: entry.key),
-                        ),
-                      ),
-                ],
-              ),
         ),
       ),
     );
@@ -105,9 +109,9 @@ class _SearchPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -122,8 +126,9 @@ class _SearchPanel extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.oliveLight,
+              color: AppColors.oliveGreen.withAlpha(35),
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.oliveGreen.withAlpha(70)),
             ),
             child:
                 const Icon(Icons.search_rounded, color: AppColors.oliveGreen),
@@ -132,7 +137,9 @@ class _SearchPanel extends StatelessWidget {
           Expanded(
             child: Text(
               'Search members, departments, or permissions',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+              style: AppTypography.bodyMd.copyWith(
+                color: AppColors.white.withAlpha(145),
+              ),
             ),
           ),
         ],
@@ -153,9 +160,9 @@ class _MemberCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -181,18 +188,22 @@ class _MemberCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(member.fullName,
-                        style: AppTypography.titleMd,
+                        style: AppTypography.titleMd
+                            .copyWith(color: AppColors.white),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                     Text(
                       '${member.roleInCompany} - ${member.department}',
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(145),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(member.email,
-                        style: AppTypography.caption,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.white.withAlpha(120),
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                   ],
@@ -274,7 +285,12 @@ class _PermissionToggle extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       activeThumbColor: AppColors.oliveGreen,
       activeTrackColor: AppColors.oliveLight,
-      title: Text(label, style: AppTypography.bodySm),
+      title: Text(
+        label,
+        style: AppTypography.bodySm.copyWith(
+          color: AppColors.white.withAlpha(145),
+        ),
+      ),
     );
   }
 }

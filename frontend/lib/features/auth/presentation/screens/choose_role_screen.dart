@@ -5,75 +5,79 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../shared/widgets/common_widgets.dart';
+import '../../../../shared/widgets/premium_auth_components.dart';
 
 class ChooseRoleScreen extends StatelessWidget {
   const ChooseRoleScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.pagePadding),
-          children: [
-            const SizedBox(height: AppSpacing.lg),
-            Text('Welcome to',
-                    style: AppTypography.bodyLg
-                        .copyWith(color: AppColors.mutedText))
-                .animate()
-                .fade(duration: 260.ms),
-            Text('Platter Catering',
-                    style: AppTypography.displayMedium.copyWith(fontSize: 38))
-                .animate()
-                .fade(delay: 90.ms, duration: 280.ms)
-                .slideX(begin: -0.05, end: 0),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Choose the workspace that matches how you order, manage, or operate catering.',
-              style: AppTypography.bodyLg.copyWith(color: AppColors.mutedText),
+    return PremiumAuthScaffold(
+      dark: true,
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.pagePadding),
+        children: [
+          const SizedBox(height: AppSpacing.lg),
+          Text('Welcome to',
+                  style: AppTypography.bodyLg
+                      .copyWith(color: AppColors.white.withAlpha(165)))
+              .animate()
+              .fade(duration: 260.ms),
+          Text('Platter Catering',
+                  style: AppTypography.displayMedium.copyWith(
+                    fontSize: 38,
+                    color: AppColors.white,
+                  ))
+              .animate()
+              .fade(delay: 90.ms, duration: 280.ms)
+              .slideX(begin: -0.05, end: 0),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Choose the workspace that matches how you order, manage, or operate catering.',
+            style: AppTypography.bodyLg.copyWith(
+              color: AppColors.white.withAlpha(165),
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            _RoleCard(
-              index: 0,
-              icon: Icons.person_outline_rounded,
-              title: 'Individual client',
-              subtitle:
-                  'Order lunch, join group orders, manage dietary preferences, and track deliveries.',
-              imageUrl:
-                  'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700',
-              color: AppColors.oliveGreen,
-              onTap: () => context.push('/register/client'),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _RoleCard(
-              index: 1,
-              icon: Icons.business_outlined,
-              title: 'Company admin',
-              subtitle:
-                  'Invite employees, run team meals, book catering, and manage invoices.',
-              imageUrl:
-                  'https://images.unsplash.com/photo-1555244162-803834f70033?w=700',
-              color: AppColors.terracotta,
-              onTap: () => context.push('/register/company'),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('Already have an account?',
-                    style: AppTypography.bodyMd
-                        .copyWith(color: AppColors.mutedText)),
-                TextButton(
-                  onPressed: () => context.go('/login'),
-                  child: Text('Log in',
-                      style: AppTypography.labelLg
-                          .copyWith(color: AppColors.oliveGreen)),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          _RoleCard(
+            index: 0,
+            icon: Icons.person_outline_rounded,
+            title: 'Individual client',
+            subtitle:
+                'Order lunch, join group orders, manage dietary preferences, and track deliveries.',
+            imageUrl:
+                'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700',
+            color: AppColors.oliveGreen,
+            onTap: () => context.push('/register/client'),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _RoleCard(
+            index: 1,
+            icon: Icons.business_outlined,
+            title: 'Company admin',
+            subtitle:
+                'Invite employees, run team meals, book catering, and manage invoices.',
+            imageUrl:
+                'https://images.unsplash.com/photo-1555244162-803834f70033?w=700',
+            color: AppColors.terracotta,
+            onTap: () => context.push('/register/company'),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Already have an account?',
+                  style: AppTypography.bodyMd
+                      .copyWith(color: AppColors.white.withAlpha(150))),
+              TextButton(
+                onPressed: () => context.go('/login'),
+                child: Text('Log in',
+                    style: AppTypography.labelLg
+                        .copyWith(color: AppColors.warmGold)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -105,12 +109,12 @@ class _RoleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: AppColors.warmIvory,
+          color: AppColors.white.withAlpha(18),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
+          border: Border.all(color: AppColors.white.withAlpha(28)),
           boxShadow: const [
             BoxShadow(
-              color: AppColors.ambientShadow,
+              color: AppColors.deepShadow,
               blurRadius: 24,
               offset: Offset(0, 14),
             ),
@@ -134,7 +138,7 @@ class _RoleCard extends StatelessWidget {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: AppColors.white.withAlpha(230),
+                      color: AppColors.charcoal.withAlpha(210),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(icon, color: color, size: 18),
@@ -147,12 +151,17 @@ class _RoleCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTypography.titleLg),
+                  Text(
+                    title,
+                    style: AppTypography.titleLg.copyWith(
+                      color: AppColors.white,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText),
+                        .copyWith(color: AppColors.white.withAlpha(150)),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),

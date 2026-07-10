@@ -62,7 +62,7 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: ordersAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -74,57 +74,64 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
             onAction: () => ref.invalidate(adminOrdersProvider),
           ),
           data: (orders) => ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.xl,
-            AppSpacing.pagePadding,
-            AppSpacing.huge,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pagePadding,
+              AppSpacing.xl,
+              AppSpacing.pagePadding,
+              AppSpacing.huge,
+            ),
+            children: [
+              Text(
+                'Order tracker',
+                style: AppTypography.displayMedium.copyWith(
+                  fontSize: 34,
+                  color: AppColors.white,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Kitchen and delivery status board for operations teams.',
+                style: AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(150),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Row(
+                children: [
+                  Expanded(
+                    child: DashboardStatCard(
+                      icon: Icons.receipt_long_rounded,
+                      value: '${orders.length}',
+                      title: 'Total orders',
+                      color: AppColors.oliveGreen,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: DashboardStatCard(
+                      icon: Icons.local_shipping_outlined,
+                      value:
+                          '${orders.where((o) => o.status == 'out_for_delivery').length}',
+                      title: 'On route',
+                      color: AppColors.terracotta,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sectionSpacing),
+              ...statuses.map((status) {
+                final laneOrders =
+                    orders.where((order) => order.status == status).toList();
+                if (laneOrders.isEmpty) return const SizedBox.shrink();
+                return _StatusLane(
+                  status: status,
+                  orders: laneOrders,
+                  onAdvanceOrder: (order) => _advance(order),
+                );
+              }),
+            ],
           ),
-          children: [
-            Text('Order tracker',
-                style: AppTypography.displayMedium.copyWith(fontSize: 34)),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Kitchen and delivery status board for operations teams.',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Row(
-              children: [
-                Expanded(
-                  child: DashboardStatCard(
-                    icon: Icons.receipt_long_rounded,
-                    value: '${orders.length}',
-                    title: 'Total orders',
-                    color: AppColors.oliveGreen,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: DashboardStatCard(
-                    icon: Icons.local_shipping_outlined,
-                    value:
-                        '${orders.where((o) => o.status == 'out_for_delivery').length}',
-                    title: 'On route',
-                    color: AppColors.terracotta,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sectionSpacing),
-            ...statuses.map((status) {
-              final laneOrders =
-                  orders.where((order) => order.status == status).toList();
-              if (laneOrders.isEmpty) return const SizedBox.shrink();
-              return _StatusLane(
-                status: status,
-                orders: laneOrders,
-                onAdvanceOrder: (order) => _advance(order),
-              );
-            }),
-          ],
         ),
-          ),
       ),
     );
   }
@@ -198,9 +205,9 @@ class _AdminOrderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -217,8 +224,9 @@ class _AdminOrderCard extends StatelessWidget {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: AppColors.oliveLight,
+                  color: AppColors.oliveGreen.withAlpha(35),
                   borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.oliveGreen.withAlpha(70)),
                 ),
                 child: const Icon(Icons.receipt_long_outlined,
                     color: AppColors.oliveGreen),
@@ -228,11 +236,16 @@ class _AdminOrderCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(order.orderNumber, style: AppTypography.titleMd),
+                    Text(
+                      order.orderNumber,
+                      style: AppTypography.titleMd
+                          .copyWith(color: AppColors.white),
+                    ),
                     Text(
                       order.companyName ?? order.userId,
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(145),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -241,7 +254,7 @@ class _AdminOrderCard extends StatelessWidget {
               ),
               Text('\$${order.total.toStringAsFixed(2)}',
                   style: AppTypography.titleMd
-                      .copyWith(color: AppColors.terracotta)),
+                      .copyWith(color: AppColors.warmGold)),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

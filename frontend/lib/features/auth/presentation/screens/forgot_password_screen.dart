@@ -9,6 +9,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
+import '../../../../shared/widgets/premium_auth_components.dart';
 import '../providers/auth_provider.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -47,15 +48,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      appBar: AppBar(
-        title: const Text('Reset Password'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.pop(),
-        ),
-      ),
+    return PremiumAuthScaffold(
+      dark: true,
       body: Padding(
         padding: const EdgeInsets.all(AppSpacing.pagePadding),
         child: _sent ? _buildSuccess() : _buildForm(),
@@ -70,24 +64,48 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: AppSpacing.xl),
+          Row(
+            children: [
+              IconButton.filled(
+                onPressed: () => context.pop(),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.white.withAlpha(16),
+                  foregroundColor: AppColors.white,
+                ),
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Reset Password',
+                style: AppTypography.headingMd.copyWith(
+                  color: AppColors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
           Container(
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.oliveLight,
+              color: AppColors.white.withAlpha(16),
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.white.withAlpha(24)),
             ),
             child: const Icon(Icons.lock_reset_rounded,
-                size: 32, color: AppColors.oliveGreen),
+                size: 32, color: AppColors.warmGold),
           ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
           const SizedBox(height: AppSpacing.xl),
-          Text('Forgot your password?', style: AppTypography.headingMd)
-              .animate()
-              .fade(delay: 150.ms, duration: 300.ms),
+          Text(
+            'Forgot your password?',
+            style: AppTypography.headingMd.copyWith(color: AppColors.white),
+          ).animate().fade(delay: 150.ms, duration: 300.ms),
           const SizedBox(height: AppSpacing.sm),
           Text(
             "Enter the email address linked to your account and we'll send you a reset link.",
-            style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
+            style: AppTypography.bodyMd.copyWith(
+              color: AppColors.white.withAlpha(155),
+            ),
           ).animate().fade(delay: 250.ms, duration: 300.ms),
           const SizedBox(height: AppSpacing.xxl),
           AppTextField(

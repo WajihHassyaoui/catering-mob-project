@@ -43,7 +43,7 @@ class CompaniesScreen extends ConsumerWidget {
     final repo = ref.read(adminRepositoryProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: companiesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -57,44 +57,51 @@ class CompaniesScreen extends ConsumerWidget {
           data: (companies) {
             final pending = companies.where((c) => c.isPending).length;
             return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.xl,
-            AppSpacing.pagePadding,
-            AppSpacing.huge,
-          ),
-          children: [
-            Text('Companies',
-                style: AppTypography.displayMedium.copyWith(fontSize: 34)),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              '$pending pending approvals across ${companies.length} company accounts.',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _SearchPanel(),
-            const SizedBox(height: AppSpacing.sectionSpacing),
-            ...companies.asMap().entries.map(
-                  (entry) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: _CompanyCard(
-                      company: entry.value,
-                      index: entry.key,
-                      onApprove: () => _transition(
-                          ref,
-                          context,
-                          () => repo.approveCompany(entry.value.id),
-                          'Company approved.'),
-                      onReject: () => _transition(
-                          ref,
-                          context,
-                          () => repo.rejectCompany(entry.value.id,
-                              reason: 'Application rejected'),
-                          'Company rejected.'),
-                    ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pagePadding,
+                AppSpacing.xl,
+                AppSpacing.pagePadding,
+                AppSpacing.huge,
+              ),
+              children: [
+                Text(
+                  'Companies',
+                  style: AppTypography.displayMedium.copyWith(
+                    fontSize: 34,
+                    color: AppColors.white,
                   ),
                 ),
-          ],
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  '$pending pending approvals across ${companies.length} company accounts.',
+                  style: AppTypography.bodyMd.copyWith(
+                    color: AppColors.white.withAlpha(150),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _SearchPanel(),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                ...companies.asMap().entries.map(
+                      (entry) => Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        child: _CompanyCard(
+                          company: entry.value,
+                          index: entry.key,
+                          onApprove: () => _transition(
+                              ref,
+                              context,
+                              () => repo.approveCompany(entry.value.id),
+                              'Company approved.'),
+                          onReject: () => _transition(
+                              ref,
+                              context,
+                              () => repo.rejectCompany(entry.value.id,
+                                  reason: 'Application rejected'),
+                              'Company rejected.'),
+                        ),
+                      ),
+                    ),
+              ],
             );
           },
         ),
@@ -109,9 +116,9 @@ class _SearchPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -126,8 +133,9 @@ class _SearchPanel extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.oliveLight,
+              color: AppColors.oliveGreen.withAlpha(35),
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.oliveGreen.withAlpha(70)),
             ),
             child:
                 const Icon(Icons.search_rounded, color: AppColors.oliveGreen),
@@ -135,8 +143,9 @@ class _SearchPanel extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text('Search company name, industry, or status',
-                style:
-                    AppTypography.bodyMd.copyWith(color: AppColors.mutedText)),
+                style: AppTypography.bodyMd.copyWith(
+                  color: AppColors.white.withAlpha(145),
+                )),
           ),
         ],
       ),
@@ -162,12 +171,12 @@ class _CompanyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
             color: company.isPending
                 ? AppColors.warmGold.withAlpha(70)
-                : AppColors.white.withAlpha(180)),
+                : AppColors.white.withAlpha(28)),
         boxShadow: const [
           BoxShadow(
             color: AppColors.ambientShadow,
@@ -199,10 +208,15 @@ class _CompanyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(company.name, style: AppTypography.titleMd),
+                    Text(
+                      company.name,
+                      style: AppTypography.titleMd
+                          .copyWith(color: AppColors.white),
+                    ),
                     Text('${company.industry} - ${company.size}',
-                        style: AppTypography.bodySm
-                            .copyWith(color: AppColors.mutedText)),
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white.withAlpha(145),
+                        )),
                   ],
                 ),
               ),

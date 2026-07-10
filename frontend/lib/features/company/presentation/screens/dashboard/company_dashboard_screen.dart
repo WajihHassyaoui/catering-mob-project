@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/constants/app_typography.dart';
 import '../../../../../features/auth/presentation/providers/auth_provider.dart';
-import '../../../../../shared/widgets/app_button.dart';
-import '../../../../../shared/widgets/common_widgets.dart';
+import '../../../../../shared/models/catering_request_model.dart';
+import '../../../../../shared/models/company_model.dart';
+import '../../../../../shared/models/group_order_model.dart';
+import '../../../../../shared/widgets/premium_components.dart';
 import '../../../../../shared/widgets/status_badge.dart';
 import '../../navigation/company_navigation.dart';
 import '../../providers/company_providers.dart';
@@ -15,308 +17,334 @@ import '../../providers/company_providers.dart';
 class CompanyDashboardScreen extends ConsumerWidget {
   const CompanyDashboardScreen({super.key});
 
-  void _confirmLogout(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Log out', style: AppTypography.headingMd),
-        content: Text(
-          'Are you sure you want to leave this session?',
-          style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Cancel',
-                  variant: AppButtonVariant.ghost,
-                  onPressed: () => Navigator.pop(dialogContext),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: AppButton(
-                  label: 'Log out',
-                  variant: AppButtonVariant.danger,
-                  onPressed: () async {
-                    Navigator.pop(dialogContext);
-                    await ref.read(authProvider.notifier).logout();
-                    if (context.mounted) context.go('/login');
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
-    final companyAsync = ref.watch(companyProfileProvider);
-    final groupOrders =
+    final firstName = ref.watch(authProvider).user?.firstName ?? 'there';
+    final members = ref.watch(companyMembersProvider).valueOrNull ?? const [];
+    final groups =
         ref.watch(companyGroupOrdersProvider).valueOrNull ?? const [];
-    final cateringRequests =
-        ref.watch(companyCateringProvider).valueOrNull ?? const [];
+    final catering = ref.watch(companyCateringProvider).valueOrNull ?? const [];
     final invoices = ref.watch(companyInvoicesProvider).valueOrNull ?? const [];
-    final unpaidInvoices = invoices.where((i) => !i.isPaid).toList();
 
-    return companyAsync.when(
-      loading: () => const Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => Scaffold(
-        backgroundColor: AppColors.creamBackground,
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Text('Could not load company: $e',
-                textAlign: TextAlign.center,
-                style:
-                    AppTypography.bodyMd.copyWith(color: AppColors.mutedText)),
-          ),
-        ),
-      ),
-      data: (company) => Scaffold(
-      backgroundColor: AppColors.creamBackground,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: _Header(
-              company: company,
-              firstName: user?.firstName ?? 'there',
-              onProfile: () => context.push('/company/profile'),
-              onLogout: () => _confirmLogout(context, ref),
+    return ref.watch(companyProfileProvider).when(
+          loading: () => const Scaffold(
+            backgroundColor: AppColors.charcoal,
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.warmGold),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pagePadding,
-                AppSpacing.xl,
-                AppSpacing.pagePadding,
-                AppSpacing.huge,
+          error: (error, _) => Scaffold(
+            backgroundColor: AppColors.charcoal,
+            body: Center(
+              child: Text(
+                'Could not load company: $error',
+                style: AppTypography.bodyMd.copyWith(color: AppColors.white),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _MetricsGrid(
-                    company: company,
-                    groupOrders: groupOrders,
-                    unpaidInvoices: unpaidInvoices,
+            ),
+          ),
+          data: (company) => PremiumScaffold(
+            dark: true,
+            body: RefreshIndicator(
+              color: AppColors.terracotta,
+              onRefresh: () async {
+                ref.invalidate(companyProfileProvider);
+                ref.invalidate(companyMembersProvider);
+                ref.invalidate(companyGroupOrdersProvider);
+                ref.invalidate(companyCateringProvider);
+                ref.invalidate(companyInvoicesProvider);
+              },
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: _DashboardHeader(
+                      company: company,
+                      firstName: firstName,
+                      onProfile: () => context.push('/company/profile'),
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  _SpendSummary(
-                      company: company, invoicesDue: unpaidInvoices.length),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  _QuickActions(ref: ref, context: context),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  _ActiveGroupOrders(groupOrders: groupOrders, ref: ref),
-                  const SizedBox(height: AppSpacing.sectionSpacing),
-                  _CateringSnapshot(requests: cateringRequests, ref: ref),
-                  if (unpaidInvoices.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sectionSpacing),
-                    _InvoiceAlert(unpaid: unpaidInvoices, ref: ref),
-                  ],
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 120),
+                    sliver: SliverList.list(
+                      children: [
+                        _MetricGrid(
+                          monthlySpend: company.monthlySpend,
+                          members: members
+                              .where((member) => member.status == 'active')
+                              .length,
+                          mealPlans:
+                              groups.where((group) => group.isOpen).length,
+                          invoices: invoices
+                              .where((invoice) => !invoice.isPaid)
+                              .length,
+                        ),
+                        const SizedBox(height: 18),
+                        _SpendCard(
+                          spend: company.monthlySpend,
+                          limit: company.monthlySpend > 0
+                              ? company.monthlySpend * 1.28
+                              : 12000,
+                        ),
+                        const SizedBox(height: 26),
+                        _SectionHeader(
+                          title: 'Recent group orders',
+                          onTap: () => ref
+                              .read(companyNavIndexProvider.notifier)
+                              .state = 2,
+                        ),
+                        const SizedBox(height: 12),
+                        _RecentGroups(groups: groups),
+                        const SizedBox(height: 26),
+                        _SectionHeader(
+                          title: 'Catering requests',
+                          onTap: () => ref
+                              .read(companyNavIndexProvider.notifier)
+                              .state = 3,
+                        ),
+                        const SizedBox(height: 12),
+                        _RecentCatering(requests: catering),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
-      ),
-    );
+        );
   }
 }
 
-class _Header extends StatelessWidget {
-  final dynamic company;
+class _DashboardHeader extends StatelessWidget {
+  final CompanyModel company;
   final String firstName;
   final VoidCallback onProfile;
-  final VoidCallback onLogout;
 
-  const _Header({
+  const _DashboardHeader({
     required this.company,
     required this.firstName,
     required this.onProfile,
-    required this.onLogout,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pagePadding,
-        MediaQuery.of(context).padding.top + AppSpacing.lg,
-        AppSpacing.pagePadding,
-        AppSpacing.xxl,
-      ),
-      decoration: const BoxDecoration(gradient: AppColors.heroGradient),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: AppColors.white.withAlpha(34),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.white.withAlpha(48)),
-                ),
-                child: Center(
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          MediaQuery.paddingOf(context).top + 18,
+          20,
+          30,
+        ),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF202922), AppColors.charcoal],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withAlpha(16),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.white.withAlpha(26)),
+                  ),
                   child: Text(
                     company.initials,
-                    style:
-                        AppTypography.titleLg.copyWith(color: AppColors.white),
+                    style: AppTypography.titleLg.copyWith(
+                      color: AppColors.warmGold,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(company.name,
-                        style: AppTypography.titleLg
-                            .copyWith(color: AppColors.white)),
-                    Text(
-                      '${company.industry} - ${company.size}',
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.white.withAlpha(190)),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        company.name,
+                        style: AppTypography.titleLg.copyWith(
+                          color: AppColors.white,
+                        ),
+                      ),
+                      Text(
+                        'Company workspace',
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.white.withAlpha(145),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              StatusBadge.fromStatus(company.status, size: BadgeSize.small),
-              const SizedBox(width: AppSpacing.sm),
-              IconButton(
-                onPressed: onProfile,
-                icon: const Icon(Icons.person_outline_rounded, color: AppColors.white),
-                tooltip: 'Profile',
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              IconButton(
-                onPressed: onLogout,
-                icon: const Icon(Icons.logout_rounded, color: AppColors.white),
-                tooltip: 'Log out',
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          Text(
-            'Good ${_greeting()}, $firstName',
-            style: AppTypography.bodyMd
-                .copyWith(color: AppColors.white.withAlpha(205)),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Your catering operations dashboard',
-            style: AppTypography.displayMedium.copyWith(
-              color: AppColors.white,
-              fontSize: 34,
-              height: 1.08,
+                IconButton.filled(
+                  onPressed: onProfile,
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.white.withAlpha(14),
+                    foregroundColor: AppColors.white,
+                  ),
+                  icon: const Icon(Icons.person_outline_rounded),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    ).animate().fade(duration: 300.ms).slideY(begin: -0.03, end: 0);
-  }
-
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'morning';
-    if (h < 17) return 'afternoon';
-    return 'evening';
-  }
+            const SizedBox(height: 28),
+            Text(
+              'Good morning, $firstName',
+              style: AppTypography.bodySm.copyWith(
+                color: AppColors.sageGreen,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Everything your team\nneeds, beautifully managed.',
+              style: AppTypography.headingMd.copyWith(
+                color: AppColors.white,
+                fontSize: 30,
+                height: 1.12,
+              ),
+            ),
+          ],
+        ),
+      ).animate().fade(duration: 350.ms);
 }
 
-class _MetricsGrid extends StatelessWidget {
-  final dynamic company;
-  final List<dynamic> groupOrders;
-  final List<dynamic> unpaidInvoices;
+class _MetricGrid extends StatelessWidget {
+  final double monthlySpend;
+  final int members;
+  final int mealPlans;
+  final int invoices;
 
-  const _MetricsGrid({
-    required this.company,
-    required this.groupOrders,
-    required this.unpaidInvoices,
+  const _MetricGrid({
+    required this.monthlySpend,
+    required this.members,
+    required this.mealPlans,
+    required this.invoices,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final metrics = [
-      DashboardStatCard(
-        icon: Icons.payments_outlined,
-        value: '\$${(company.monthlySpend / 1000).toStringAsFixed(1)}k',
-        title: 'Monthly spend',
-        color: AppColors.terracotta,
-        subtitle: 'Within forecast',
-        progress: 0.68,
-      ),
-      DashboardStatCard(
-        icon: Icons.people_rounded,
-        value: '${company.memberCount}',
-        title: 'Active employees',
-        color: AppColors.oliveGreen,
-        subtitle: '8 departments',
-        progress: 0.78,
-      ),
-      DashboardStatCard(
-        icon: Icons.group_rounded,
-        value: '${groupOrders.length}',
-        title: 'Group orders',
-        color: AppColors.sageGreen,
-      ),
-      DashboardStatCard(
-        icon: Icons.receipt_long_outlined,
-        value: '${unpaidInvoices.length}',
-        title: 'Pending invoices',
-        color: AppColors.warmGold,
-      ),
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: AppSpacing.md,
-        mainAxisSpacing: AppSpacing.md,
-        childAspectRatio: 0.90,
-      ),
-      itemCount: metrics.length,
-      itemBuilder: (_, i) => metrics[i],
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final width = (constraints.maxWidth - 12) / 2;
+          final values = [
+            (
+              Icons.payments_outlined,
+              '\$${monthlySpend >= 1000 ? '${(monthlySpend / 1000).toStringAsFixed(1)}k' : monthlySpend.toStringAsFixed(0)}',
+              'Monthly spend',
+              AppColors.terracotta
+            ),
+            (
+              Icons.groups_2_outlined,
+              '$members',
+              'Active employees',
+              AppColors.oliveGreen
+            ),
+            (
+              Icons.calendar_month_outlined,
+              '$mealPlans',
+              'Active meal plans',
+              AppColors.warmGold
+            ),
+            (
+              Icons.receipt_long_outlined,
+              '$invoices',
+              'Open invoices',
+              AppColors.sageGreen
+            ),
+          ];
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: values.indexed
+                .map(
+                  (entry) => SizedBox(
+                    width: width,
+                    child: _MetricCard(
+                      icon: entry.$2.$1,
+                      value: entry.$2.$2,
+                      label: entry.$2.$3,
+                      color: entry.$2.$4,
+                    )
+                        .animate()
+                        .fade(delay: Duration(milliseconds: entry.$1 * 70))
+                        .slideY(begin: .05),
+                  ),
+                )
+                .toList(),
+          );
+        },
+      );
 }
 
-class _SpendSummary extends StatelessWidget {
-  final dynamic company;
-  final int invoicesDue;
+class _MetricCard extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
 
-  const _SpendSummary({required this.company, required this.invoicesDue});
+  const _MetricCard({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) => PremiumGlassCard(
+        dark: true,
+        padding: const EdgeInsets.all(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withAlpha(25),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              value,
+              style: AppTypography.headingMd.copyWith(
+                fontSize: 25,
+                color: AppColors.white,
+              ),
+            ),
+            Text(
+              label,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.white.withAlpha(135),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _SpendCard extends StatelessWidget {
+  final double spend;
+  final double limit;
+
+  const _SpendCard({required this.spend, required this.limit});
 
   @override
   Widget build(BuildContext context) {
+    final progress = limit <= 0 ? 0.0 : (spend / limit).clamp(0.0, 1.0);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        color: AppColors.charcoal,
+        borderRadius: BorderRadius.circular(26),
         boxShadow: const [
           BoxShadow(
-            color: AppColors.ambientShadow,
-            blurRadius: 24,
+            color: AppColors.deepShadow,
+            blurRadius: 28,
             offset: Offset(0, 14),
           ),
         ],
@@ -327,32 +355,49 @@ class _SpendSummary extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: Text('Budget pulse', style: AppTypography.titleLg)),
-              const InfoPill(
-                  icon: Icons.trending_up_rounded,
-                  label: 'Healthy',
-                  color: AppColors.successGreen),
+                child: Text(
+                  'Monthly spend',
+                  style: AppTypography.titleLg.copyWith(color: AppColors.white),
+                ),
+              ),
+              Text(
+                '${(progress * 100).round()}% of budget',
+                style: AppTypography.labelSm.copyWith(
+                  color: AppColors.sageGreen,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(100),
-            child: const LinearProgressIndicator(
-              minHeight: 10,
-              value: 0.68,
-              color: AppColors.terracotta,
-              backgroundColor: AppColors.terracottaLight,
+          const SizedBox(height: 18),
+          SizedBox(
+            height: 78,
+            child: CustomPaint(
+              painter: _SpendChartPainter(),
+              size: Size.infinite,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('\$${company.monthlySpend.toStringAsFixed(0)} used',
-                  style: AppTypography.bodySm),
-              Text('$invoicesDue invoice${invoicesDue == 1 ? '' : 's'} pending',
-                  style: AppTypography.bodySm
-                      .copyWith(color: AppColors.mutedText)),
+              Text(
+                '\$${spend.toStringAsFixed(0)}',
+                style: AppTypography.headingMd.copyWith(
+                  color: AppColors.white,
+                ),
+              ),
+              Text(
+                ' spent',
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColors.white.withAlpha(135),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '\$${limit.toStringAsFixed(0)} limit',
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColors.white.withAlpha(135),
+                ),
+              ),
             ],
           ),
         ],
@@ -361,293 +406,232 @@ class _SpendSummary extends StatelessWidget {
   }
 }
 
-class _QuickActions extends StatelessWidget {
-  final WidgetRef ref;
-  final BuildContext context;
+class _SpendChartPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fill = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0x88C96B3C), Color(0x004F6F52)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Offset.zero & size)
+      ..style = PaintingStyle.fill;
+    final line = Paint()
+      ..color = AppColors.terracotta
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(0, size.height * .78)
+      ..cubicTo(
+        size.width * .16,
+        size.height * .72,
+        size.width * .21,
+        size.height * .42,
+        size.width * .36,
+        size.height * .48,
+      )
+      ..cubicTo(
+        size.width * .51,
+        size.height * .54,
+        size.width * .58,
+        size.height * .13,
+        size.width * .72,
+        size.height * .28,
+      )
+      ..cubicTo(
+        size.width * .84,
+        size.height * .38,
+        size.width * .9,
+        size.height * .08,
+        size.width,
+        size.height * .14,
+      );
+    final area = Path.from(path)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas
+      ..drawPath(area, fill)
+      ..drawPath(path, line);
+  }
 
-  const _QuickActions({required this.ref, required this.context});
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback onTap;
+
+  const _SectionHeader({required this.title, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: AppTypography.headingSm.copyWith(color: AppColors.white),
+            ),
+          ),
+          TextButton(onPressed: onTap, child: const Text('View all')),
+        ],
+      );
+}
+
+class _RecentGroups extends StatelessWidget {
+  final List<GroupOrder> groups;
+
+  const _RecentGroups({required this.groups});
 
   @override
   Widget build(BuildContext context) {
-    final actions = [
-      _Action(
-          Icons.group_add_rounded,
-          'Create group order',
-          AppColors.oliveGreen,
-          () => ref.read(companyNavIndexProvider.notifier).state = 2),
-      _Action(
-          Icons.event_available_rounded,
-          'Book catering',
-          AppColors.terracotta,
-          () => ref.read(companyNavIndexProvider.notifier).state = 3),
-      _Action(Icons.person_add_outlined, 'Invite member', AppColors.sageGreen,
-          () => this.context.push('/company/members/invite')),
-      _Action(Icons.receipt_long_outlined, 'View invoices', AppColors.warmGold,
-          () => ref.read(companyNavIndexProvider.notifier).state = 4),
-    ];
-
+    if (groups.isEmpty) {
+      return const _EmptyActivity(label: 'No recent group orders');
+    }
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader(
-          title: 'Fast actions',
-          subtitle: 'The admin tasks your week tends to need.',
-        ),
-        const SizedBox(height: AppSpacing.md),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: AppSpacing.md,
-            mainAxisSpacing: AppSpacing.md,
-            childAspectRatio: 1.8,
-          ),
-          itemCount: actions.length,
-          itemBuilder: (_, i) {
-            final action = actions[i];
-            return GestureDetector(
-              onTap: action.onTap,
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: action.color.withAlpha(18),
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(color: action.color.withAlpha(34)),
-                ),
+      children: groups
+          .take(2)
+          .map(
+            (group) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PremiumGlassCard(
+                dark: true,
+                padding: const EdgeInsets.all(15),
                 child: Row(
                   children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: action.color.withAlpha(28),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(action.icon, color: action.color, size: 20),
+                    const _ActivityIcon(
+                      icon: Icons.groups_2_outlined,
+                      color: AppColors.oliveGreen,
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        action.label,
-                        style: AppTypography.titleSm,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            group.name,
+                            style: AppTypography.titleMd.copyWith(
+                              color: AppColors.white,
+                            ),
+                          ),
+                          Text(
+                            '${group.participantCount} participants · ${group.deliveryTime}',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.white.withAlpha(135),
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    StatusBadge.fromStatus(group.status, size: BadgeSize.small),
+                  ],
+                ),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+class _RecentCatering extends StatelessWidget {
+  final List<CateringRequest> requests;
+
+  const _RecentCatering({required this.requests});
+
+  @override
+  Widget build(BuildContext context) {
+    if (requests.isEmpty) {
+      return const _EmptyActivity(label: 'No recent catering requests');
+    }
+    return Column(
+      children: requests
+          .take(2)
+          .map(
+            (request) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PremiumGlassCard(
+                dark: true,
+                padding: const EdgeInsets.all(15),
+                child: Row(
+                  children: [
+                    const _ActivityIcon(
+                      icon: Icons.room_service_outlined,
+                      color: AppColors.terracotta,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            request.eventType,
+                            style: AppTypography.titleMd.copyWith(
+                              color: AppColors.white,
+                            ),
+                          ),
+                          Text(
+                            '${request.numberOfGuests} guests · ${request.budgetRange}',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.white.withAlpha(135),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusBadge.fromStatus(
+                      request.status,
+                      size: BadgeSize.small,
                     ),
                   ],
                 ),
               ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _ActiveGroupOrders extends StatelessWidget {
-  final List<dynamic> groupOrders;
-  final WidgetRef ref;
-
-  const _ActiveGroupOrders({required this.groupOrders, required this.ref});
-
-  @override
-  Widget build(BuildContext context) {
-    if (groupOrders.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: 'Active group orders',
-          subtitle: 'Participant progress and deadlines.',
-          actionLabel: 'Manage',
-          onAction: () => ref.read(companyNavIndexProvider.notifier).state = 2,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ...groupOrders.take(2).map(
-              (go) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: _DashboardListCard(
-                  icon: Icons.groups_rounded,
-                  color: AppColors.oliveGreen,
-                  title: go.name,
-                  subtitle:
-                      '${go.participantCount} participants - ${go.deadlineCountdown}',
-                  badge:
-                      StatusBadge.fromStatus(go.status, size: BadgeSize.small),
-                  onTap: () => context.push('/company/group-orders/${go.id}'),
-                ),
-              ),
             ),
-      ],
+          )
+          .toList(),
     );
   }
 }
 
-class _CateringSnapshot extends StatelessWidget {
-  final List<dynamic> requests;
-  final WidgetRef ref;
-
-  const _CateringSnapshot({required this.requests, required this.ref});
-
-  @override
-  Widget build(BuildContext context) {
-    if (requests.isEmpty) return const SizedBox.shrink();
-    final req = requests.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: 'Catering pipeline',
-          subtitle: 'Upcoming event requests and quotes.',
-          actionLabel: 'Open',
-          onAction: () => ref.read(companyNavIndexProvider.notifier).state = 3,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _DashboardListCard(
-          icon: Icons.event_available_rounded,
-          color: AppColors.terracotta,
-          title: req.eventType,
-          subtitle: '${req.numberOfGuests} guests - ${req.serviceType}',
-          badge: StatusBadge.fromStatus(req.status, size: BadgeSize.small),
-          onTap: () => context.push('/company/catering/${req.id}'),
-        ),
-      ],
-    );
-  }
-}
-
-class _InvoiceAlert extends StatelessWidget {
-  final List<dynamic> unpaid;
-  final WidgetRef ref;
-
-  const _InvoiceAlert({required this.unpaid, required this.ref});
-
-  @override
-  Widget build(BuildContext context) {
-    final total = unpaid.fold<double>(0, (sum, invoice) => sum + invoice.total);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        gradient: AppColors.warmGradient,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.terracotta.withAlpha(44),
-            blurRadius: 24,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.receipt_long_rounded,
-              color: AppColors.white, size: 30),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('\$${total.toStringAsFixed(2)} due',
-                    style: AppTypography.headingSm
-                        .copyWith(color: AppColors.white)),
-                Text(
-                    '${unpaid.length} invoice${unpaid.length == 1 ? '' : 's'} need review',
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.white.withAlpha(205))),
-              ],
-            ),
-          ),
-          AppButton(
-            label: 'Review',
-            fullWidth: false,
-            variant: AppButtonVariant.ghost,
-            onPressed: () =>
-                ref.read(companyNavIndexProvider.notifier).state = 4,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DashboardListCard extends StatelessWidget {
+class _ActivityIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
-  final String title;
-  final String subtitle;
-  final Widget badge;
-  final VoidCallback onTap;
 
-  const _DashboardListCard({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.badge,
-    required this.onTap,
-  });
+  const _ActivityIcon({required this.icon, required this.color});
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.cardPadding),
+  Widget build(BuildContext context) => Container(
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
-          color: AppColors.warmIvory,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.white.withAlpha(180)),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.ambientShadow,
-              blurRadius: 20,
-              offset: Offset(0, 12),
-            ),
-          ],
+          color: color.withAlpha(22),
+          borderRadius: BorderRadius.circular(14),
         ),
+        child: Icon(icon, color: color, size: 21),
+      );
+}
+
+class _EmptyActivity extends StatelessWidget {
+  final String label;
+
+  const _EmptyActivity({required this.label});
+
+  @override
+  Widget build(BuildContext context) => PremiumGlassCard(
+        dark: true,
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: color.withAlpha(24),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: AppTypography.titleSm,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
-                  Text(subtitle,
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
-                ],
+            const Icon(Icons.inbox_outlined, color: AppColors.sageGreen),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: AppTypography.bodyMd.copyWith(
+                color: AppColors.white.withAlpha(145),
               ),
             ),
-            badge,
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Action {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _Action(this.icon, this.label, this.color, this.onTap);
+      );
 }

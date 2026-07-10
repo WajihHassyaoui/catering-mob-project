@@ -42,8 +42,8 @@ class AdminDashboardScreen extends ConsumerWidget {
       ref.invalidate(adminCompaniesProvider);
       ref.invalidate(adminDashboardProvider);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Company application rejected.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Company application rejected.')));
       }
     } catch (e) {
       if (context.mounted) {
@@ -65,7 +65,7 @@ class AdminDashboardScreen extends ConsumerWidget {
     final grossSales = (dash?['total_revenue'] as num?)?.toDouble() ?? 0;
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _Header(ref: ref)),
@@ -83,8 +83,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   _Metrics(
                     grossSales: grossSales,
                     pendingCompanies: pendingCompanies.length,
-                    activeMenuItems:
-                        meals.where((m) => m.isAvailable).length,
+                    activeMenuItems: meals.where((m) => m.isAvailable).length,
                     openQuotes:
                         catering.where((c) => c.isPending || c.isQuoted).length,
                   ),
@@ -97,12 +96,11 @@ class AdminDashboardScreen extends ConsumerWidget {
                           size: BadgeSize.small),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    ...pendingCompanies.map(
-                        (company) => _PendingCompanyCard(
-                              company: company,
-                              onApprove: () => _approve(ref, context, company.id),
-                              onReject: () => _reject(ref, context, company.id),
-                            )),
+                    ...pendingCompanies.map((company) => _PendingCompanyCard(
+                          company: company,
+                          onApprove: () => _approve(ref, context, company.id),
+                          onReject: () => _reject(ref, context, company.id),
+                        )),
                     const SizedBox(height: AppSpacing.sectionSpacing),
                   ],
                   const SectionHeader(
@@ -197,7 +195,8 @@ class _Header extends StatelessWidget {
           ),
           IconButton(
             onPressed: () => context.push('/admin/profile'),
-            icon: const Icon(Icons.person_outline_rounded, color: AppColors.white),
+            icon: const Icon(Icons.person_outline_rounded,
+                color: AppColors.white),
             tooltip: 'Profile',
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -291,7 +290,7 @@ class _PendingCompanyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.warmGold.withAlpha(60)),
         boxShadow: const [
@@ -310,8 +309,9 @@ class _PendingCompanyCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: AppColors.goldLight,
+                  color: AppColors.warmGold.withAlpha(35),
                   borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.warmGold.withAlpha(70)),
                 ),
                 child: Center(
                   child: Text(company.initials,
@@ -324,11 +324,16 @@ class _PendingCompanyCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(company.name, style: AppTypography.titleMd),
+                    Text(
+                      company.name,
+                      style: AppTypography.titleMd
+                          .copyWith(color: AppColors.white),
+                    ),
                     Text(
                       '${company.industry} - ${company.size}',
-                      style: AppTypography.bodySm
-                          .copyWith(color: AppColors.mutedText),
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.white.withAlpha(145),
+                      ),
                     ),
                   ],
                 ),
@@ -384,9 +389,9 @@ class _FeedCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory,
+        color: AppColors.white.withAlpha(18),
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.white.withAlpha(180)),
+        border: Border.all(color: AppColors.white.withAlpha(28)),
       ),
       child: Row(
         children: [
@@ -405,12 +410,15 @@ class _FeedCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: AppTypography.titleSm,
+                    style: AppTypography.titleSm.copyWith(
+                      color: AppColors.white,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
                 Text(subtitle,
-                    style: AppTypography.bodySm
-                        .copyWith(color: AppColors.mutedText),
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.white.withAlpha(145),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ],

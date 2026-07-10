@@ -20,7 +20,7 @@ class CompanyBillingScreen extends ConsumerWidget {
     final invoicesAsync = ref.watch(companyInvoicesProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.creamBackground,
+      backgroundColor: AppColors.charcoal,
       body: SafeArea(
         child: invoicesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -37,49 +37,56 @@ class CompanyBillingScreen extends ConsumerWidget {
             final totalDue = unpaid.fold<double>(0, (sum, i) => sum + i.total);
             final paidTotal = paid.fold<double>(0, (sum, i) => sum + i.total);
             return ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.xl,
-            AppSpacing.pagePadding,
-            AppSpacing.huge,
-          ),
-          children: [
-            Text('Billing',
-                style: AppTypography.displayMedium.copyWith(fontSize: 34)),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Invoices, due dates, and transaction history for company catering.',
-              style: AppTypography.bodyMd.copyWith(color: AppColors.mutedText),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _SummaryBanner(
-                unpaidCount: unpaid.length,
-                totalDue: totalDue,
-                paidTotal: paidTotal),
-            const SizedBox(height: AppSpacing.sectionSpacing),
-            SectionHeader(
-              title: 'All invoices',
-              subtitle: invoices.isEmpty
-                  ? 'Nothing has been issued yet.'
-                  : '${invoices.length} invoices in this workspace.',
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (invoices.isEmpty)
-              const EmptyStateWidget(
-                icon: Icons.receipt_outlined,
-                title: 'No invoices yet',
-                message:
-                    'Invoices from group orders and catering will appear here.',
-              )
-            else
-              ...invoices.asMap().entries.map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                      child:
-                          _InvoiceCard(invoice: entry.value, index: entry.key),
-                    ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.pagePadding,
+                AppSpacing.xl,
+                AppSpacing.pagePadding,
+                AppSpacing.huge,
+              ),
+              children: [
+                Text(
+                  'Billing',
+                  style: AppTypography.displayMedium.copyWith(
+                    fontSize: 34,
+                    color: AppColors.white,
                   ),
-          ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Invoices, due dates, and transaction history for company catering.',
+                  style: AppTypography.bodyMd.copyWith(
+                    color: AppColors.white.withAlpha(150),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _SummaryBanner(
+                    unpaidCount: unpaid.length,
+                    totalDue: totalDue,
+                    paidTotal: paidTotal),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                SectionHeader(
+                  title: 'All invoices',
+                  subtitle: invoices.isEmpty
+                      ? 'Nothing has been issued yet.'
+                      : '${invoices.length} invoices in this workspace.',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (invoices.isEmpty)
+                  const EmptyStateWidget(
+                    icon: Icons.receipt_outlined,
+                    title: 'No invoices yet',
+                    message:
+                        'Invoices from group orders and catering will appear here.',
+                  )
+                else
+                  ...invoices.asMap().entries.map(
+                        (entry) => Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                          child: _InvoiceCard(
+                              invoice: entry.value, index: entry.key),
+                        ),
+                      ),
+              ],
             );
           },
         ),
@@ -212,7 +219,7 @@ class _InvoiceCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          color: AppColors.warmIvory,
+          color: AppColors.white.withAlpha(18),
           borderRadius: BorderRadius.circular(AppRadius.card),
           border:
               Border.all(color: accent.withAlpha(invoice.isOverdue ? 70 : 24)),
@@ -247,11 +254,17 @@ class _InvoiceCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(invoice.invoiceNumber, style: AppTypography.titleMd),
+                      Text(
+                        invoice.invoiceNumber,
+                        style: AppTypography.titleMd.copyWith(
+                          color: AppColors.white,
+                        ),
+                      ),
                       Text(
                         _invoiceType(invoice.invoiceType),
-                        style: AppTypography.bodySm
-                            .copyWith(color: AppColors.mutedText),
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.white.withAlpha(145),
+                        ),
                       ),
                     ],
                   ),
@@ -274,7 +287,7 @@ class _InvoiceCard extends StatelessWidget {
                     value: _fmtDate(invoice.dueDate),
                     color: invoice.isOverdue
                         ? AppColors.errorRed
-                        : AppColors.charcoal,
+                        : AppColors.white,
                     alignEnd: true,
                   ),
                 ),
@@ -361,7 +374,12 @@ class _InvoiceMetric extends StatelessWidget {
       crossAxisAlignment:
           alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTypography.caption),
+        Text(
+          label,
+          style: AppTypography.caption.copyWith(
+            color: AppColors.white.withAlpha(135),
+          ),
+        ),
         Text(value, style: AppTypography.titleMd.copyWith(color: color)),
       ],
     );
