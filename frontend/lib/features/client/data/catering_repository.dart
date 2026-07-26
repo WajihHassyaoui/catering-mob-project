@@ -91,4 +91,16 @@ class CateringRepository {
       throw AppException.fromDioError(e);
     }
   }
+
+  Future<CateringRequest> join(String joinCode) async {
+    try {
+      final res = await _api.post(
+        ApiEndpoints.joinCateringRequest,
+        data: {'join_code': joinCode.trim().toUpperCase()},
+      );
+      return CateringRequest.fromJson(asMap(res.data));
+    } on DioException catch (e) {
+      throw AppException.fromDioError(e);
+    }
+  }
 }

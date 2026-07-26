@@ -64,10 +64,10 @@ class ClientNavigation extends ConsumerWidget {
           tooltip: 'Menu',
         ),
         const RoleNavigationItem(
-          icon: Icons.room_service_outlined,
-          activeIcon: Icons.room_service_rounded,
-          label: 'Catering',
-          tooltip: 'Book catering',
+          icon: Icons.event_outlined,
+          activeIcon: Icons.event_rounded,
+          label: 'Event',
+          tooltip: 'Book event',
         ),
         const RoleNavigationItem(
           icon: Icons.person_outline_rounded,

@@ -68,6 +68,7 @@ class ApiEndpoints {
   static const String cateringPackages = '/catering/packages';
   static const String createCateringRequest = '/catering-requests';
   static const String myCateringRequests = '/catering-requests/my';
+  static const String joinCateringRequest = '/catering-requests/join';
   static String cateringRequestById(String id) => '/catering-requests/$id';
   static String acceptCateringQuote(String id) =>
       '/catering-requests/$id/accept-quote';

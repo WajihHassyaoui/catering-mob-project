@@ -150,6 +150,7 @@ model User {
   groupOrdersCreated       GroupOrder[]            @relation("GroupOrderCreator")
   groupOrderParticipations GroupOrderParticipant[]
   cateringRequests         CateringRequest[]
+  cateringRequestAttendances CateringRequestParticipant[]
   quotesCreated            CateringQuote[]
   invoicesCreated          Invoice[]
   payments                 Payment[]
@@ -573,6 +574,7 @@ model CateringRequest {
   serviceType         String
   budgetRange         String
   specialRequests     String?
+  joinCode            String?               @unique
 
   status      CateringRequestStatus @default(PENDING)
   quotedPrice Decimal?              @db.Decimal(10, 2)
@@ -583,12 +585,14 @@ model CateringRequest {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  quotes  CateringQuote[]
-  invoice Invoice?
+  quotes       CateringQuote[]
+  invoice      Invoice?
+  participants CateringRequestParticipant[]
 
   @@index([companyId])
   @@index([userId])
   @@index([status])
+  @@index([joinCode])
   @@map("catering_requests")
 }
 
@@ -609,6 +613,20 @@ model CateringQuote {
 
   @@index([cateringRequestId])
   @@map("catering_quotes")
+}
+
+model CateringRequestParticipant {
+  id                String          @id @default(cuid())
+  cateringRequestId String
+  cateringRequest   CateringRequest @relation(fields: [cateringRequestId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([cateringRequestId, userId])
+  @@index([cateringRequestId])
+  @@map("catering_request_participants")
 }
 
 // ╔══════════════════════════════════════════════════════════════════════════╗

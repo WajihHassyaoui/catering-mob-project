@@ -244,3 +244,10 @@ export class CreateCateringPackageDto {
 }
 
 export class UpdateCateringPackageDto extends PartialType(CreateCateringPackageDto) {}
+
+export class JoinCateringRequestDto {
+  @ApiProperty({ example: 'EVT-A3B9X2' })
+  @IsString()
+  @IsNotEmpty()
+  joinCode!: string;
+}

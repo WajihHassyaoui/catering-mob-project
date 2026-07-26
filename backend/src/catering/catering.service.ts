@@ -27,7 +27,7 @@ import { serializeCateringRequest } from '../common/serializers/catering.seriali
 import { serializeCateringPackage } from '../common/serializers/meal.serializer';
 import { serializeInvoice } from '../common/serializers/invoice.serializer';
 import { decimal, round2, toNumberOr } from '../common/utils/decimal.util';
-import { generateInvoiceNumber } from '../common/utils/generators.util';
+import { generateCode, generateInvoiceNumber } from '../common/utils/generators.util';
 import { buildPaginatedResult, resolvePagination } from '../common/utils/pagination.util';
 import { apiToEnum } from '../common/utils/role.util';
 import {
@@ -35,6 +35,7 @@ import {
   CreateCateringPackageDto,
   CreateCateringRequestDto,
   CreateQuoteDto,
+  JoinCateringRequestDto,
   UpdateCateringPackageDto,
   UpdateCateringStatusDto,
 } from './dto/catering.dto';
@@ -114,6 +115,7 @@ export class CateringService {
   // ── Requests ────────────────────────────────────────────────────────────────
 
   async createRequest(user: AuthenticatedUser, dto: CreateCateringRequestDto) {
+    const joinCode = `EVT-${generateCode(6)}`;
     const request = await this.prisma.cateringRequest.create({
       data: {
         userId: user.id,
@@ -132,6 +134,7 @@ export class CateringService {
         budgetRange: dto.budgetRange,
         specialRequests: dto.specialRequests,
         status: CateringRequestStatus.PENDING,
+        joinCode,
       },
       include: REQUEST_INCLUDE,
     });
@@ -151,11 +154,47 @@ export class CateringService {
 
   async listMine(user: AuthenticatedUser, query: CateringQueryDto) {
     const where: Prisma.CateringRequestWhereInput = {
-      userId: user.id,
       deletedAt: null,
+      OR: [
+        { userId: user.id },
+        { participants: { some: { userId: user.id } } },
+      ],
       ...(query.status ? { status: apiToEnum(query.status) as CateringRequestStatus } : {}),
     };
     return this.paginate(where, query);
+  }
+
+  async joinRequest(user: AuthenticatedUser, dto: JoinCateringRequestDto) {
+    const code = dto.joinCode.trim().toUpperCase();
+    const request = await this.prisma.cateringRequest.findFirst({
+      where: { joinCode: code, deletedAt: null },
+      include: REQUEST_INCLUDE,
+    });
+    if (!request) {
+      throw new NotFoundException('Event request not found');
+    }
+
+    if (request.userId !== user.id) {
+      const existing = await this.prisma.cateringRequestParticipant.findUnique({
+        where: {
+          cateringRequestId_userId: {
+            cateringRequestId: request.id,
+            userId: user.id,
+          },
+        },
+      });
+
+      if (!existing) {
+        await this.prisma.cateringRequestParticipant.create({
+          data: {
+            cateringRequestId: request.id,
+            userId: user.id,
+          },
+        });
+      }
+    }
+
+    return serializeCateringRequest(request);
   }
 
   async adminList(query: CateringQueryDto) {
@@ -176,7 +215,7 @@ export class CateringService {
 
   async getOne(user: AuthenticatedUser, id: string) {
     const request = await this.load(id);
-    this.assertCanView(user, request);
+    await this.assertCanView(user, request);
     return serializeCateringRequest(request);
   }
 
@@ -230,7 +269,7 @@ export class CateringService {
 
   async acceptQuote(user: AuthenticatedUser, id: string) {
     const request = await this.load(id);
-    this.assertCanView(user, request);
+    await this.assertCanView(user, request);
     if (request.status !== CateringRequestStatus.QUOTED) {
       throw new BadRequestException('There is no pending quote to accept');
     }
@@ -265,7 +304,7 @@ export class CateringService {
 
   async rejectQuote(user: AuthenticatedUser, id: string) {
     const request = await this.load(id);
-    this.assertCanView(user, request);
+    await this.assertCanView(user, request);
     if (request.status !== CateringRequestStatus.QUOTED) {
       throw new BadRequestException('There is no pending quote to reject');
     }
@@ -402,10 +441,10 @@ export class CateringService {
     return request;
   }
 
-  private assertCanView(
+  private async assertCanView(
     user: AuthenticatedUser,
-    request: { userId: string; companyId: string | null },
-  ): void {
+    request: { id: string; userId: string; companyId: string | null },
+  ): Promise<void> {
     if (user.role === UserRole.PLATTER_ADMIN) return;
     if (request.userId === user.id) return;
     if (
@@ -415,6 +454,11 @@ export class CateringService {
     ) {
       return;
     }
+    const isParticipant = await this.prisma.cateringRequestParticipant.findFirst({
+      where: { cateringRequestId: request.id, userId: user.id },
+    });
+    if (isParticipant) return;
+
     throw new ForbiddenException('You do not have access to this catering request');
   }
 

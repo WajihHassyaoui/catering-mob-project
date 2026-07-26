@@ -12,6 +12,7 @@ import {
   CreateCateringPackageDto,
   CreateCateringRequestDto,
   CreateQuoteDto,
+  JoinCateringRequestDto,
   UpdateCateringPackageDto,
   UpdateCateringStatusDto,
 } from './dto/catering.dto';
@@ -40,6 +41,12 @@ export class CateringRequestsController {
   @ApiOperation({ summary: 'Submit a catering request' })
   create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateCateringRequestDto) {
     return this.catering.createRequest(user, dto);
+  }
+
+  @Post('join')
+  @ApiOperation({ summary: 'Join an event request using its join code' })
+  join(@CurrentUser() user: AuthenticatedUser, @Body() dto: JoinCateringRequestDto) {
+    return this.catering.joinRequest(user, dto);
   }
 
   @Get('my')

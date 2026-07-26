@@ -17,6 +17,7 @@ class CateringRequest {
   final String serviceType;
   final String budgetRange;
   final String? specialRequests;
+  final String? joinCode;
   final String status;
   final double? quotedPrice;
   final String? adminNotes;
@@ -42,6 +43,7 @@ class CateringRequest {
     required this.serviceType,
     required this.budgetRange,
     this.specialRequests,
+    this.joinCode,
     required this.status,
     this.quotedPrice,
     this.adminNotes,
@@ -70,6 +72,7 @@ class CateringRequest {
         serviceType: json['service_type'] as String,
         budgetRange: json['budget_range'] as String,
         specialRequests: json['special_requests'] as String?,
+        joinCode: json['join_code'] as String?,
         status: json['status'] as String,
         quotedPrice: (json['quoted_price'] as num?)?.toDouble(),
         adminNotes: json['admin_notes'] as String?,
@@ -98,6 +101,7 @@ class CateringRequest {
         'service_type': serviceType,
         'budget_range': budgetRange,
         'special_requests': specialRequests,
+        'join_code': joinCode,
         'status': status,
         'quoted_price': quotedPrice,
         'admin_notes': adminNotes,

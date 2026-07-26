@@ -28,6 +28,7 @@ export function serializeCateringRequest(req: CateringRequestWithRelations) {
     serviceType: req.serviceType,
     budgetRange: req.budgetRange,
     specialRequests: req.specialRequests ?? null,
+    joinCode: req.joinCode ?? null,
     status: req.status.toLowerCase(),
     quotedPrice: toNumber(req.quotedPrice),
     adminNotes: req.adminNotes ?? null,
